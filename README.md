@@ -20,7 +20,7 @@ The table maps the homework requirements to the actual implementation. “Comple
 | Choose suitable metrics and fit/evaluate the neural model | Notebooks 07–10 | **Completed.** Balanced accuracy, F1, precision, recall, ROC-AUC, average precision, and confusion matrices are reported. Neural experiments use five random seeds. |
 | Build a CLSAGE-style model using a classical concept lattice | Notebooks 03–07 | **Completed.** The pipeline mines a classical lattice, selects concepts, retains direct Hasse relations, applies beta-based edge pruning, and shares the GraphSAGE encoder between branches. |
 | Explore improvements to binarization, concept selection, and architecture | Notebooks 02, 05, 08, and 10 | **Implemented and compared.** Five formal contexts, five concept-selection criteria, k/beta sensitivity, feature ablation, concept-only readout, and additive/concatenative fusion are explored. The experiments do not show a consistent performance gain across all metrics. |
-| Prepare a comparative report and presentation | Separate final deliverables | **Prepared separately.** A written report and a 12-slide presentation were produced from the compiled notebook results. They are not currently stored as files in this Git repository. |
+| Prepare a comparative report and presentation | Separate final deliverables | **Prepared separately.** A written report and a presentation were produced from the compiled notebook results. |
 
 ### What the implementation demonstrates
 
