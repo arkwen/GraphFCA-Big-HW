@@ -30,8 +30,9 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Caspailleur used for concept mining and direct lattice relations
 - FCApy used for local Hasse-diagram visualisation
 - Concept support, intent sizes, delta-stability and training-set purity inspected
-- Concept-selection strategies added: support, delta-stability, separation, log-lift and purity
-- CLSAGE concept-graph construction and edge-density pruning are next
+- Concept-selection strategies compared: support, delta-stability, separation, log-lift and purity
+- Weighted concept adjacency and beta-based density pruning implemented
+- Joint sample and concept graph model is next
 
 ## Project structure
 
@@ -45,7 +46,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   ├── 02_binarization.ipynb
 │   ├── 03_formal_concepts.ipynb
 │   ├── 04_hasse_diagram.ipynb
-│   └── 05_concept_selection.ipynb
+│   ├── 05_concept_selection.ipynb
+│   └── 06_concept_graph.ipynb
 ├── src/
 │   └── graphfca/
 │       └── data/
