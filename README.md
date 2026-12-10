@@ -35,7 +35,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - GraphSAGE and shared two-branch concept model added
 - First validation comparison completed; classical baselines currently outperform the graph models
 - Sensitivity analysis and feature ablation added
-- Final outer-test evaluation is next
+- Final outer-test evaluation and concept-level prediction explanations added
 
 ## Project structure
 
