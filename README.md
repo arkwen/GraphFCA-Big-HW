@@ -36,6 +36,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - First validation comparison completed; classical baselines currently outperform the graph models
 - Sensitivity analysis and feature ablation added
 - Final outer-test evaluation and concept-level prediction explanations added
+- Five-context validation comparison and domain-readable clinical concept explanations added
 
 ## Project structure
 
@@ -90,6 +91,9 @@ pytest
 - Keep the test records out of concept selection.
 - Use the same cross-validation splits for all models.
 - Report results as benchmark experiments. This dataset is not a clinical validation set.
+- Interpret concept-level label proportions as descriptive associations, not clinical rules or individual risks.
+- Restrict predictors to information available at the intended decision point; treat post-diagnostic variables with explicit caution.
+- Do not claim clinical readiness without independent external and prospective evaluation.
 
 ## References
 
