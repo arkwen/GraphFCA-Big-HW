@@ -29,7 +29,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Feature definitions and missing values documented
 - Reusable binary-context builder implemented
 - Quantile, ordinal and clinical-reference encodings compared in a notebook
-- Formal concept lattice, concept selection and graph construction are next
+- Exact In-Close2 concept enumeration implemented and checked on small contexts
+- Hasse diagram construction, concept selection and graph construction are next
 
 ## Project structure
 
@@ -39,14 +40,19 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   └── heart_disease_dataset_card.md
 ├── notebooks/
 │   ├── 01_heart_disease_eda.ipynb
-│   └── 02_binarization.ipynb
+│   ├── 02_binarization.ipynb
+│   └── 03_formal_concepts.ipynb
 ├── src/
 │   └── graphfca/
-│       └── data/
-│           ├── binarization.py
-│           └── schema.py
+│       ├── data/
+│       │   ├── binarization.py
+│       │   └── schema.py
+│       └── fca/
+│           ├── __init__.py
+│           └── inclose.py
 ├── tests/
-│   └── test_binarization.py
+│   ├── test_binarization.py
+│   └── test_inclose.py
 ├── HW README.md
 ├── README.md
 └── requirements.txt
@@ -83,3 +89,4 @@ pytest
 1. Shao et al. (2023), [Graph neural networks induced by concept lattices for classification](https://doi.org/10.1016/j.ijar.2023.01.001).
 2. Hamilton et al. (2017), [Inductive Representation Learning on Large Graphs](https://proceedings.neurips.cc/paper/2017/file/5dd9db5e033da9c6fb5ba83c7a7ebea9-Paper.pdf).
 3. Kuznetsov and Makhalova (2018), [On interestingness measures of formal concepts](https://doi.org/10.1016/j.ins.2018.02.032).
+4. Andrews (2011), [In-Close2, a High Performance Formal Concept Miner](https://shura.shu.ac.uk/5068/).
