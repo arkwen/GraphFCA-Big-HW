@@ -44,7 +44,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   ├── 01_heart_disease_eda.ipynb
 │   ├── 02_binarization.ipynb
 │   ├── 03_formal_concepts.ipynb
-│   └── 04_hasse_diagram.ipynb
+│   ├── 04_hasse_diagram.ipynb
+│   └── 05_concept_selection.ipynb
 ├── src/
 │   └── graphfca/
 │       └── data/
