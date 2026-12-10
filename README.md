@@ -38,11 +38,14 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 ```text
 .
 ├── docs/
+│   ├── formal_concept_enumeration.md
+│   ├── hasse_diagram.md
 │   └── heart_disease_dataset_card.md
 ├── notebooks/
 │   ├── 01_heart_disease_eda.ipynb
 │   ├── 02_binarization.ipynb
-│   └── 03_formal_concepts.ipynb
+│   ├── 03_formal_concepts.ipynb
+│   └── 04_hasse_diagram.ipynb
 ├── src/
 │   └── graphfca/
 │       ├── data/
@@ -50,6 +53,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │       │   └── schema.py
 │       └── fca/
 │           ├── __init__.py
+│           ├── hasse.py
 │           └── inclose.py
 ├── tests/
 │   ├── test_binarization.py
@@ -71,7 +75,7 @@ jupyter lab
 
 Run the notebooks from the repository root. The notebooks load the dataset from UCI using `ucimlrepo`.
 
-Run the binarization tests with:
+Run the test suite with:
 
 ```bash
 pytest
