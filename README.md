@@ -33,7 +33,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Concept-selection strategies compared: support, delta-stability, separation, log-lift and purity
 - Weighted concept adjacency and beta-based density pruning implemented
 - GraphSAGE and shared two-branch concept model added
-- First validation comparison completed; classical baselines currently outperform the graph models
+- Classical and graph-based baselines compared; the concept branch is evaluated for both predictive value and interpretability
 - Sensitivity analysis and feature ablation added
 - Final outer-test evaluation and concept-level prediction explanations added
 - Five-context validation comparison and domain-readable clinical concept explanations added
@@ -53,7 +53,9 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   ├── 05_concept_selection.ipynb
 │   ├── 06_concept_graph.ipynb
 │   ├── 07_graphsage_model.ipynb
-│   └── 08_sensitivity_ablation.ipynb
+│   ├── 08_sensitivity_ablation.ipynb
+│   ├── 09_final_evaluation.ipynb
+│   └── 10_context_comparison_interpretability.ipynb
 ├── src/
 │   └── graphfca/
 │       └── data/
@@ -89,7 +91,7 @@ pytest
 - Fit binning thresholds on the training fold only.
 - Build the formal context, concept lattice and concept graph from training records only.
 - Keep the test records out of concept selection.
-- Use the same cross-validation splits for all models.
+- Use the same inner validation split for all models being compared.
 - Report results as benchmark experiments. This dataset is not a clinical validation set.
 - Interpret concept-level label proportions as descriptive associations, not clinical rules or individual risks.
 - Restrict predictors to information available at the intended decision point; treat post-diagnostic variables with explicit caution.
