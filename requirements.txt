@@ -2,7 +2,6 @@ jupyterlab
 ipykernel
 pandas
 numpy
-matplotlib
-seaborn
+matplotlib>=3.9
 scikit-learn
 ucimlrepo

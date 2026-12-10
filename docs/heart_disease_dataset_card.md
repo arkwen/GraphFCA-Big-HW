@@ -1,110 +1,113 @@
-# Dataset card: UCI Heart Disease — Cleveland subset
+# Dataset card: Heart Disease (Cleveland)
 
-## 1. Intended use
+## Purpose
 
-The dataset is used as a small, public research benchmark for developing and comparing:
-- classical machine-learning classifiers;
-- a cosine-similarity GraphSAGE baseline;
-- a concept-lattice graph branch;
-- the combined CLSAGE-style architecture.
+This dataset is used to compare classical classifiers, GraphSAGE and the CLSAGE-style architecture. The goal is to study how a concept lattice can add structured, interpretable information to a graph model.
 
-It is not intended for clinical use, patient triage, medical advice or real-world diagnosis.
+The experiments are for coursework and research practice. They are not intended for clinical use or medical decision-making.
 
-## 2. Provenance and scope
+## Source
 
-The UCI Heart Disease collection contains records from four institutions. The processed Cleveland subset is the established subset used in much of the historical machine-learning literature.
+The project uses the 303-record Cleveland subset provided by the [UCI Heart Disease dataset](https://archive.ics.uci.edu/dataset/45/heart+disease).
 
 - UCI dataset ID: 45
-- Cleveland observations: 303
+- Records: 303
 - Predictors: 13
-- Target: `num`
-- Original target values: 0–4
+- Target column: `num`
+- Original target values: 0, 1, 2, 3 and 4
 - Missing values: yes
 
-UCI describes `num = 0` as no presence of heart disease and values 1–4 as presence of heart disease. The traditional benchmark therefore uses the binary mapping `num == 0` versus `num > 0`.
+The UCI documentation defines `num = 0` as absence of heart disease and values 1 to 4 as presence of heart disease. This project uses that mapping for the primary binary task.
 
-Original creators: Andras Janosi, William Steinbrunn, Matthias Pfisterer and Robert Detrano.
+Original contributors: Andras Janosi, William Steinbrunn, Matthias Pfisterer and Robert Detrano.
 
-Primary source: https://archive.ics.uci.edu/dataset/45/heart+disease  
-Dataset DOI: https://doi.org/10.24432/C52P4X
+Dataset DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 
-## 3. Target distribution
+## Target
 
-| Original `num` | Meaning | Count |
+| Original `num` | Meaning in this project | Count |
 |---:|---|---:|
 | 0 | No disease | 164 |
-| 1 | Disease present, level 1 | 55 |
-| 2 | Disease present, level 2 | 36 |
-| 3 | Disease present, level 3 | 35 |
-| 4 | Disease present, level 4 | 13 |
+| 1 | Disease present | 55 |
+| 2 | Disease present | 36 |
+| 3 | Disease present | 35 |
+| 4 | Disease present | 13 |
 | | **Total** | **303** |
 
-Primary binary task:
+The primary target is defined as:
 
-| Binary target | Mapping | Count |
-|---|---|---:|
-| 0 | `num == 0` | 164 |
-| 1 | `num > 0` | 139 |
+```python
+heart_disease = (num > 0).astype(int)
+```
 
-The five-level target is retained in the raw dataset and EDA. Its smallest class contains only 13 observations, so the binary task is the primary modelling task. Any five-class experiment must be explicitly labelled exploratory and evaluated carefully.
+This gives 164 records in class 0 and 139 records in class 1. The original target is kept in the data for EDA. Five-class modelling may be considered later, but class 4 has only 13 records.
 
-## 4. Predictors and semantic types
+## Features
 
-| Feature | Description | Proposed modelling type |
+| Feature | Description | Type for preprocessing |
 |---|---|---|
 | `age` | Age in years | Numeric |
-| `sex` | Biological sex code (0/1 in this file) | Binary categorical |
-| `cp` | Chest-pain type (1–4) | Nominal categorical |
-| `trestbps` | Resting blood pressure (mm Hg) | Numeric |
-| `chol` | Serum cholesterol (mg/dl) | Numeric |
-| `fbs` | Fasting blood sugar > 120 mg/dl | Binary categorical |
-| `restecg` | Resting ECG result (0–2) | Categorical |
+| `sex` | Sex code: 0 female, 1 male | Binary categorical |
+| `cp` | Chest pain type: 1 typical angina, 2 atypical angina, 3 non-anginal pain, 4 asymptomatic | Nominal categorical |
+| `trestbps` | Resting blood pressure, mm Hg | Numeric |
+| `chol` | Serum cholesterol, mg/dl | Numeric |
+| `fbs` | Fasting blood sugar above 120 mg/dl | Binary categorical |
+| `restecg` | Resting ECG result, categories 0 to 2 | Nominal categorical |
 | `thalach` | Maximum heart rate achieved | Numeric |
-| `exang` | Exercise-induced angina (0/1) | Binary categorical |
+| `exang` | Exercise-induced angina | Binary categorical |
 | `oldpeak` | ST depression induced by exercise relative to rest | Numeric |
-| `slope` | Slope of peak exercise ST segment (1–3) | Ordinal categorical |
-| `ca` | Number of major vessels coloured by fluoroscopy (0–3) | Discrete count / ordinal |
-| `thal` | Thallium test result (coded categories) | Nominal categorical |
+| `slope` | Slope of the peak exercise ST segment, categories 1 to 3 | Ordinal categorical |
+| `ca` | Number of major vessels visualized by fluoroscopy, 0 to 3 | Discrete ordinal |
+| `thal` | Thallium test result: 3 normal, 6 fixed defect, 7 reversible defect | Nominal categorical |
 
-### Missingness
+## Missing values
 
-In the processed Cleveland file:
-- `ca`: 4 missing values;
-- `thal`: 2 missing values;
-- all other predictors and the target: no missing values;
-- total: 6 missing predictor values.
+The processed Cleveland data has six missing predictor values:
 
-The notebook verifies these counts from the fetched data rather than assuming them.
+| Feature | Missing values | Share of records |
+|---|---:|---:|
+| `ca` | 4 | 1.32% |
+| `thal` | 2 | 0.66% |
 
-## 5. Risks and limitations
+There are no missing target values. Imputation must be fitted within each training fold. Do not impute the full dataset before cross-validation.
 
-1. **Small sample.** With 303 observations, model variance can be high. A large neural architecture may overfit.
-2. **Historical cohort.** The dataset dates from the late 1980s and should not be treated as representative of modern clinical populations.
-3. **Target construction.** The binary target is derived from the original five-level `num` field. Preserve the original field and document this mapping.
-4. **Potential diagnostic proximity.** `ca` and `thal` are based on additional diagnostic testing and may carry information closely related to the target. Their availability may not match an early-screening scenario. Include an ablation that excludes them.
-5. **Missing data.** Missing values must be imputed within each training fold. Do not impute the full dataset before cross-validation.
-6. **Demographic variable.** `sex` is a demographic attribute. Report its use transparently and discuss possible bias and subgroup performance if sample sizes allow.
-7. **No clinical claims.** Predictive performance on this benchmark is not evidence of clinical validity or utility.
+## Notes from EDA
 
-## 6. Proposed experimental protocol
+The original target is moderately imbalanced: 164 records have `num = 0` and 139 have `num > 0`.
 
-- Primary target: binary `num > 0`.
-- Evaluation: stratified cross-validation; use identical folds for every model.
-- Reproducibility: fixed split seeds and repeated model seeds.
-- Metrics: F1, balanced accuracy, ROC-AUC, PR-AUC, sensitivity and specificity. Report confusion matrices.
-- Baselines: logistic regression, kNN, SVM, decision tree, random forest and a gradient-boosting model.
-- Graph baselines: GraphSAGE on a cosine-similarity graph; concept branch alone; CLSAGE fusion.
-- Leakage prevention: fit preprocessing, binning, concept selection and graph construction on each training fold only.
-- Sensitivity analysis: `k`, concept selection strategy, number of retained concepts and concept-graph edge-density threshold `β`.
-- Ablation: with and without `ca` and `thal`; compare binarization schemes.
+The fields `ca` and `thal` describe results from additional diagnostic procedures. In this sample, both are strongly associated with the target:
 
-## 7. Binarization candidates for FCA
+- The share of positive records increases from 26.1% for `ca = 0` to 85.0% for `ca = 3`.
+- The share is 22.3% for `thal = 3`, 66.7% for `thal = 6` and 76.1% for `thal = 7`.
 
-Do not finalize thresholds before EDA. Candidate approaches:
+These associations do not by themselves prove data leakage. However, the two fields may not be available in every screening setting. Model evaluation should therefore include both the full 13-feature set and an 11-feature variant without `ca` and `thal`. The second experiment is a feature-availability comparison, not a clinical estimate of screening performance.
 
-- Nominal categorical features: one-hot attributes with explicit, documented category labels.
-- Binary features: use interpretable yes/no attributes; decide consistently whether to encode one state or both complementary states.
-- Numeric features: compare quantile binning learned on the training fold with domain-motivated thresholds where defensible.
-- Ordinal features (`slope`, and potentially `ca`): compare one-hot categories with cumulative threshold attributes.
+## Limitations
 
-All generated attribute names should be human-readable, e.g. `age__q1`, `cp__asymptomatic`, `thal__reversible_defect`.
+1. The sample is small, so model estimates may have high variance.
+2. The data was collected decades ago and may not represent current patient populations.
+3. The original target has five values, but the main task combines values 1 to 4 into one positive class.
+4. The availability and timing of `ca` and `thal` may differ across intended use cases.
+5. The `sex` field is a demographic variable. Its use should be reported, and subgroup results should be treated cautiously because the sample is small.
+6. Performance on this benchmark does not establish clinical validity or utility.
+
+## Evaluation plan
+
+- Use stratified cross-validation with identical folds for all models.
+- Fit preprocessing separately within each training fold.
+- Report F1, balanced accuracy, ROC-AUC, PR-AUC, sensitivity, specificity and confusion matrices.
+- Compare Logistic Regression, kNN, SVM, Decision Tree, Random Forest and gradient boosting.
+- Compare GraphSAGE on a cosine-similarity graph, the concept branch and CLSAGE.
+- Study the effect of the number of neighbours, concept selection strategy, number of retained concepts and edge-density threshold `beta`.
+- Compare the full feature set with the variant without `ca` and `thal`.
+
+## Binarization candidates
+
+The final binarization scheme will be selected after a separate experiment.
+
+- Nominal features: one-hot attributes with readable names.
+- Binary features: one attribute per state, with a consistent encoding policy.
+- Numeric features: compare quantile bins fitted on the training fold with documented domain thresholds.
+- Ordinal features such as `slope` and `ca`: compare one-hot categories with cumulative threshold attributes.
+
+Generated attributes should remain readable, for example `age__q1`, `cp__asymptomatic` or `thal__reversible_defect`.

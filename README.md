@@ -1,42 +1,74 @@
-# GraphFCA — Heart Disease dataset setup
+# GraphFCA
 
-This starter pack begins the GraphFCA implementation with the **Cleveland subset** of the UCI Heart Disease dataset.
+Course project on combining GraphSAGE with Formal Concept Analysis (FCA).
 
-## Dataset decision
+The implementation follows the CLSAGE idea from Shao et al. (2023). The original concept-based graph will be replaced with a classical concept lattice built from a binary formal context. The project will also compare several concept selection measures.
 
-- Source: UCI Machine Learning Repository, dataset 45 — Heart Disease.
-- Subset: processed Cleveland data.
-- Observations: 303.
-- Predictors: 13.
-- Original target: `num`, with values 0, 1, 2, 3, 4.
-- Primary task: binary classification, `heart_disease = 1` when `num > 0`, otherwise `0`.
-- Original target distribution: 0: 164, 1: 55, 2: 36, 3: 35, 4: 13.
-- Binary target distribution: no disease: 164, disease present: 139.
-- Missing values in the processed Cleveland file: `ca`: 4, `thal`: 2; 6 missing predictor values in total.
+The assignment is available in [HW README](HW%20README.md).
 
-The binary formulation follows the historical UCI description: distinguish target value 0 from values 1–4. The original five-level target is retained for exploratory analysis and is not discarded.
+## Dataset
 
-## Start here
+The experiments use the Cleveland subset of the UCI Heart Disease dataset.
 
-1. Install dependencies: `pip install -r requirements.txt`
-2. Open `notebooks/01_heart_disease_eda.ipynb`.
-3. Run all cells. The notebook downloads the dataset through `ucimlrepo`.
-4. Review `docs/heart_disease_dataset_card.md` before implementing preprocessing.
+- 303 patient records
+- 13 input features
+- Original target: `num`, with values from 0 to 4
+- Main task: binary classification, where `num = 0` means no disease and `num > 0` means disease is present
+- Target distribution: 164 records without disease and 139 with disease
+- Missing values: 4 in `ca` and 2 in `thal`
 
-## Important experimental rules
+The original five-level target is kept for analysis. The binary target is used for the main classification experiments.
 
-- Never use `num` or the derived binary target as a predictor.
-- Learn imputers, scalers, binning thresholds and feature selection inside each training fold only.
-- Build the FCA context and concept graph from training observations only.
-- Test observations must be attached to the already-built training graph at inference time; they must not participate in lattice construction or concept selection.
-- Report binary classification as the primary task. The five-level target is strongly imbalanced, especially class 4 (13 observations), so five-class results should be exploratory unless a suitable evaluation protocol is justified.
-- Treat the dataset as a historical research benchmark, not as a clinically validated diagnostic model.
+Dataset source: [UCI Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease)  
+DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 
-## Source and attribution
+## Current state
 
-UCI Machine Learning Repository, Heart Disease dataset (ID 45), originally donated in 1988. Original contributors: Andras Janosi, William Steinbrunn, Matthias Pfisterer and Robert Detrano.
+- Dataset selected and inspected
+- Exploratory data analysis completed
+- Feature definitions and missing values documented
+- Preprocessing and binarization are next
+- FCA lattice, concept selection and graph construction are not implemented yet
 
-Dataset DOI: https://doi.org/10.24432/C52P4X  
-Official page: https://archive.ics.uci.edu/dataset/45/heart+disease
+## Project structure
 
-The repository's current UCI record should be checked for licensing and citation details before redistributing the raw data. This starter pack does not redistribute the dataset; it downloads it from UCI at runtime.
+```text
+.
+├── docs/
+│   └── heart_disease_dataset_card.md
+├── notebooks/
+│   └── 01_heart_disease_eda.ipynb
+├── src/
+│   └── graphfca/
+│       └── data/
+│           └── schema.py
+├── HW README.md
+├── README.md
+└── requirements.txt
+```
+
+## Setup
+
+Use Python 3.10 or newer.
+
+```bash
+pip install -r requirements.txt
+jupyter lab
+```
+
+Open `notebooks/01_heart_disease_eda.ipynb` and run the cells from top to bottom. The notebook loads the dataset from UCI using `ucimlrepo`.
+
+## Experiment rules
+
+- Do not use `num` or the derived binary target as an input feature.
+- Fit imputers, scalers and binning thresholds on the training fold only.
+- Build the formal context, concept lattice and concept graph from training records only.
+- Keep the test records out of concept selection.
+- Use the same cross-validation splits for all models.
+- Report the results as benchmark experiments. This dataset is not a clinical validation set.
+
+## References
+
+1. Shao et al. (2023), [Graph neural networks induced by concept lattices for classification](https://doi.org/10.1016/j.ijar.2023.01.001).
+2. Hamilton et al. (2017), [Inductive Representation Learning on Large Graphs](https://proceedings.neurips.cc/paper/2017/file/5dd9db5e033da9c6fb5ba83c7a7ebea9-Paper.pdf).
+3. Kuznetsov and Makhalova (2018), [On interestingness measures of formal concepts](https://doi.org/10.1016/j.ins.2018.02.032).

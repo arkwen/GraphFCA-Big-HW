@@ -1,6 +1,6 @@
 # Neural FCA: GraphSAGE over Classical Concept Lattices
 
-A big homework to merge **GraphSAGE** with **Formal Concept Analysis**, inspired by the CLSAGE architecture from Shao et al. (2023) — but redesigned around a classical concept lattice with concept selection.
+A big homework to merge **GraphSAGE** with **Formal Concept Analysis**, inspired by the CLSAGE architecture from Shao et al. (2023) - but redesigned around a classical concept lattice with concept selection.
 
 ## Description
 
@@ -12,7 +12,7 @@ In this project you take only the **GraphSAGE (inductive)** branch of that archi
 ### To-do list
 
 1. Choose a dataset (Kaggle, etc.), define the target attribute, binarize data and describe the scaling (binarization) strategy for the dataset features. 
-   (Ideal dataset: openly available, with various data types, with hundreds of rows, and *without* a natural graph structure — so that the cosine-similarity branch is actually needed.)
+   (Ideal dataset: openly available, with various data types, with hundreds of rows, and *without* a natural graph structure - so that the cosine-similarity branch is actually needed.)
 
 2. Perform classification using standard ML tools (at least 4), explain your choice. For example:
    - K Nearest Neighbor (kNN)
@@ -40,7 +40,7 @@ In this project you take only the **GraphSAGE (inductive)** branch of that archi
 
 ### Grading system (out of 10)
 
-- Performing steps 1–5 grants a maximum of 1/10.
+- Performing steps 1-5 grants a maximum of 1/10.
 - Improving the performance grants a maximum of 2/10.
 - Proper report with analysis of the results grants a maximum of 3/10.
 - Improving the architecture grants a maximum of 1/10.
@@ -66,19 +66,19 @@ In this project you take only the **GraphSAGE (inductive)** branch of that archi
 
 ## What counts as an improvement (grading hints)
 
-- **Steps 1–5 done correctly** (1/10): pipeline reproduces the CLSAGE architecture with a classical lattice + concept selection, and baselines are trained.
+- **Steps 1-5 done correctly** (1/10): pipeline reproduces the CLSAGE architecture with a classical lattice + concept selection, and baselines are trained.
 - **Performance improvement** (2/10): concept selection and/or β-tuning beats plain GraphSAGE on `A_cos`, *with* variance reported over ≥ 5 seeds.
 - **Report with analysis** (3/10): comparison table for all models, ablations, sensitivity to `k` and `β`, discussion of interpretability vs. accuracy.
-- **Architecture improvement** (1/10): e.g. concept-level readout, a third branch, per-concept weights — anything beyond the vanilla Shao et al. fusion.
+- **Architecture improvement** (1/10): e.g. concept-level readout, a third branch, per-concept weights - anything beyond the vanilla Shao et al. fusion.
 - **Presentation** (3/10): clear explanation of the method, the key ablations, and at least one visualised lattice fragment used for prediction.
 
 ---
 
 ### References
 
-1. Mingwen Shao, Zhiyong Hu, Weizhi Wu, Huan Liu. "Graph neural networks induced by concept lattices for classification." *International Journal of Approximate Reasoning* 154 (2023) 262–276. — the source of the CLSAGE architecture.
+1. Mingwen Shao, Zhiyong Hu, Weizhi Wu, Huan Liu. "Graph neural networks induced by concept lattices for classification." *International Journal of Approximate Reasoning* 154 (2023) 262-276. - the source of the CLSAGE architecture.
 2. Kuznetsov, Sergei O., Nurtas Makhazhanov, and Maxim Ushakov. "On neural network architecture based on concept lattices." *Foundations of Intelligent Systems: 23rd International Symposium, ISMIS 2017*, Springer, 2017.
-3. Kuznetsov, S. O., & Makhalova, T. (2018). On interestingness measures of formal concepts. *Information Sciences*, 442, 202–219.
+3. Kuznetsov, S. O., & Makhalova, T. (2018). On interestingness measures of formal concepts. *Information Sciences*, 442, 202-219.
 4. Hamilton, W. L., Ying, R., Leskovec, J. "Inductive representation learning on large graphs." *NIPS 2017*.
 5. https://github.com/EgorDudyrev/FCApy
 6. https://github.com/smartFCA/caspailleur
