@@ -32,7 +32,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Concept support, intent sizes, delta-stability and training-set purity inspected
 - Concept-selection strategies compared: support, delta-stability, separation, log-lift and purity
 - Weighted concept adjacency and beta-based density pruning implemented
-- Joint sample and concept graph model is next
+- GraphSAGE and shared two-branch concept model added
+- Sensitivity analysis and final test evaluation are next
 
 ## Project structure
 
@@ -47,7 +48,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   ├── 03_formal_concepts.ipynb
 │   ├── 04_hasse_diagram.ipynb
 │   ├── 05_concept_selection.ipynb
-│   └── 06_concept_graph.ipynb
+│   ├── 06_concept_graph.ipynb
+│   └── 07_graphsage_model.ipynb
 ├── src/
 │   └── graphfca/
 │       └── data/
