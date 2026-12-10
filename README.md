@@ -66,11 +66,13 @@ The current baselines are therefore **valid and sufficient for the homework's mi
 Notebook 09 evaluates the `q3_onehot` setup on the 61-record outer test partition:
 
 - kNN has the highest single-model balanced accuracy (0.886) and F1 (0.877) among the reported models.
-- The five-seed MLP ensemble has the highest ROC-AUC (0.949) and average precision (0.945).
-- The five-seed CLSAGE-add ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.942 and average precision 0.929.
-- The five-seed GraphSAGE ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.938 and average precision 0.927.
+- The five-seed MLP ensemble has the highest ROC-AUC (0.949) and average precision (0.945). Across individual seeds, MLP averages ROC-AUC 0.947 and average precision 0.943.
+- kNN has the highest single-model balanced accuracy (0.886) and F1 (0.877).
+- Across five neural seeds, CLSAGE-concat averages ROC-AUC 0.943 and average precision 0.933, compared with 0.937 and 0.925 for sample-only GraphSAGE. Its balanced accuracy and F1 (0.861 and 0.852) are almost unchanged relative to GraphSAGE (0.863 and 0.853).
+- CLSAGE-add averages ROC-AUC 0.938 and average precision 0.925, close to GraphSAGE at 0.937 and 0.925. Its thresholded metrics are also similar.
+- The five-seed CLSAGE-add ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.942 and average precision 0.929. The GraphSAGE ensemble has the same balanced accuracy and F1, with ROC-AUC 0.938 and average precision 0.927.
 
-These results do not establish a clear predictive advantage for CLSAGE-add over sample-only GraphSAGE. The ensemble ROC-AUC and average-precision differences are small, while balanced accuracy and F1 are equal. The clearest contribution demonstrated so far is the additional concept-based representation and the ability to inspect concept-level contributions, not a consistent improvement in classification quality.
+The CLSAGE-concat results show a small improvement in ranking metrics over GraphSAGE on this holdout, but not in balanced accuracy or F1. MLP remains stronger on ROC-AUC and average precision, while kNN remains stronger on balanced accuracy and F1. Given the 61-record test set, these differences should be treated as preliminary rather than statistically established. The clearest contribution demonstrated so far is the additional concept-based representation and the ability to inspect concept-level contributions, not a consistent overall improvement in classification quality.
 
 Notebook 10 reports an exploratory comparison of five contexts on a 49-record validation partition. It uses five random seeds for neural models, but the same partition is used for early stopping and metric reporting. The resulting scores are useful for comparing configurations during development; they should not be presented as an unbiased final estimate of generalisation.
 
