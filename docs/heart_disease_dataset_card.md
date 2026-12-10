@@ -92,7 +92,7 @@ The current preprocessing experiment is implemented in \`notebooks/02_binarizati
 - Ordinal features: compare one-hot categories with cumulative thresholds.
 - Missing values in \`ca\` and \`thal\`: explicit missing-value attributes.
 
-The reusable implementation is in \`src/graphfca/data/binarization.py\`. The notebook compares four contexts using one stratified split and checks that the train and test matrices have the same attribute schema. For the final model evaluation, the same fitting procedure must be repeated inside every cross-validation fold.
+The reusable implementation is in \`src/graphfca/data/binarization.py\`. The notebook compares four quantile-based contexts and one clinical-reference context using one stratified split and checks that the train and test matrices have the same attribute schema. For the final model evaluation, the same fitting procedure must be repeated inside every cross-validation fold.
 
 The number of unique object profiles is reported as a basic context statistic. It is not the number of formal concepts in the lattice. The executed quantile experiment produced 238 to 240 unique profiles among 242 training objects, which suggests that the exact lattice may be large. This will be measured directly in the next stage.
 
