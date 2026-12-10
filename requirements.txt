@@ -5,3 +5,4 @@ numpy
 matplotlib>=3.9
 scikit-learn
 ucimlrepo
+pytest
