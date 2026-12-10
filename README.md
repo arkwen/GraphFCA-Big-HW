@@ -24,49 +24,81 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 
 ## Current state
 
-- Dataset selected and inspected
-- Exploratory data analysis completed
-- Five binary-context configurations implemented and compared
-- Caspailleur used for concept mining and direct lattice relations
-- FCApy used for local Hasse-diagram visualisation
-- Concept support, intent sizes, delta-stability and training-set purity inspected
-- Concept-selection strategies compared: support, delta-stability, separation, log-lift and purity
-- Weighted concept adjacency and beta-based density pruning implemented
-- GraphSAGE and shared two-branch concept model added
-- Classical and graph-based baselines compared; the concept branch is evaluated for both predictive value and interpretability
-- Sensitivity analysis and feature ablation added
-- Final outer-test evaluation and concept-level prediction explanations added
-- Five-context validation comparison and domain-readable clinical concept explanations added
+### Completed
 
-## Project structure
+- Cleveland subset loaded and inspected, with the binary target defined as `num > 0`.
+- Five binary formal-context configurations implemented: `q3_onehot`, `q3_cumulative`, `q4_onehot`, `q4_cumulative`, and `clinical_reference`.
+- Full classical concept lattices mined with Caspailleur. Direct Hasse cover relations are retained for concept-graph construction.
+- FCApy and NetworkX used for lattice and graph visualisation.
+- Concept support, intent size, delta-stability, separation, log-lift and training-set class composition inspected.
+- Five concept-selection criteria compared in Notebook 05: support, delta-stability, separation, log-lift and purity.
+- Weighted concept adjacency, beta-based density pruning and shared GraphSAGE encoder implemented.
+- Sample-level GraphSAGE, concept-only, CLSAGE-add and CLSAGE-concat models implemented.
+- Sensitivity to `k` and `beta` evaluated in Notebook 08.
+- Feature ablation without `ca` and `thal` evaluated in Notebook 08.
+- Four classical ML baselines implemented and evaluated in Notebooks 07 and 09: Logistic Regression, RBF SVM, kNN and Random Forest.
+- Final comparison on the fixed 61-record outer test partition completed in Notebook 09.
+- Concept catalogue, individual prediction decomposition and a prediction-linked Hasse subgraph added in Notebook 09.
+- Five-context validation experiment and domain-readable concept explanations added in Notebook 10.
 
-```text
-.
-├── docs/
-│   ├── fca_libraries.md
-│   └── heart_disease_dataset_card.md
-├── notebooks/
-│   ├── 01_heart_disease_eda.ipynb
-│   ├── 02_binarization.ipynb
-│   ├── 03_formal_concepts.ipynb
-│   ├── 04_hasse_diagram.ipynb
-│   ├── 05_concept_selection.ipynb
-│   ├── 06_concept_graph.ipynb
-│   ├── 07_graphsage_model.ipynb
-│   ├── 08_sensitivity_ablation.ipynb
-│   ├── 09_final_evaluation.ipynb
-│   └── 10_context_comparison_interpretability.ipynb
-├── src/
-│   └── graphfca/
-│       └── data/
-│           ├── binarization.py
-│           └── schema.py
-├── tests/
-│   ├── test_binarization.py
-│   └── test_caspailleur.py
-├── HW README.md
-└── requirements.txt
-```
+### Baseline audit
+
+The homework asks for at least four standard ML methods. The current project meets that requirement.
+
+| Baseline | Current implementation | Assessment |
+|---|---|---|
+| Logistic Regression | StandardScaler, L2 regularisation (scikit-learn default), balanced class weights | Appropriate linear reference |
+| RBF SVM | StandardScaler, RBF kernel, `C=1`, balanced class weights, probability estimates enabled | Appropriate nonlinear reference |
+| kNN | StandardScaler, `k=7`, distance weighting | Appropriate instance-based reference, but scaling of rare binary attributes should be tested |
+| Random Forest | 400 trees, square-root feature sampling, minimum leaf size 2, balanced class weights | Appropriate nonlinear tree-ensemble reference |
+
+In Notebooks 07 and 09, these four methods receive the same `q3_onehot` binary attributes as the neural models. This is a useful controlled comparison: it tests whether the graph and concept architecture adds value beyond standard learners using the same representation.
+
+There are two important qualifications:
+
+- Notebook 10 compares all five contexts using only Logistic Regression and Random Forest as classical baselines. RBF SVM and kNN are not yet repeated across all five contexts.
+- The classical hyperparameters are fixed rather than systematically tuned using the same cross-validation budget as the neural models. The current comparison is a reasonable baseline suite, but not an exhaustive or fully optimised benchmark.
+
+The current baselines are therefore **valid and sufficient for the homework's minimum four-model requirement**, but they can be strengthened. The most useful additions are a majority-class `DummyClassifier`, Bernoulli Naive Bayes for binary attributes, and a classical pipeline on the original mixed continuous/categorical features. The latter is important because the existing classical baselines share the same discretised representation as CLSAGE and therefore do not measure how much information the binarisation itself may discard.
+
+### What the current results support
+
+Notebook 09 evaluates the `q3_onehot` setup on the 61-record outer test partition:
+
+- kNN has the highest single-model balanced accuracy (0.886) and F1 (0.877) among the reported models.
+- The five-seed MLP ensemble has the highest ROC-AUC (0.949) and average precision (0.945).
+- The five-seed CLSAGE-add ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.942 and average precision 0.929.
+- The five-seed GraphSAGE ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.938 and average precision 0.927.
+
+These results do not establish a clear predictive advantage for CLSAGE-add over sample-only GraphSAGE. The ensemble ROC-AUC and average-precision differences are small, while balanced accuracy and F1 are equal. The clearest contribution demonstrated so far is the additional concept-based representation and the ability to inspect concept-level contributions, not a consistent improvement in classification quality.
+
+Notebook 10 reports an exploratory comparison of five contexts on a 49-record validation partition. It uses five random seeds for neural models, but the same partition is used for early stopping and metric reporting. The resulting scores are useful for comparing configurations during development; they should not be presented as an unbiased final estimate of generalisation.
+
+### Not completed / remaining limitations
+
+- Repeat the full five-context comparison with all four classical baselines, not only Logistic Regression and Random Forest.
+- Add a majority-class dummy baseline and, preferably, Bernoulli Naive Bayes for the binary formal contexts.
+- Add classical baselines trained on the original mixed-type features, with imputation, categorical encoding and scaling fitted inside each training fold.
+- Compare alternative kNN distance/scaling choices. Standardising binary columns can give rare attributes disproportionate influence on Euclidean distance.
+- Use a more rigorous common model-selection protocol. In particular, separate early stopping from evaluation in Notebook 10, or use nested/repeated stratified cross-validation with the full binarisation, lattice mining and concept selection rebuilt inside every training fold.
+- Add uncertainty estimates over data splits or bootstrap samples. The reported neural seed standard deviations measure variation across initialisations on the same records; they are not confidence intervals for population performance.
+- Add probability calibration analysis (for example, Brier score and calibration curves) and, before any decision-support claim, threshold-specific clinical utility analysis.
+- Evaluate on an independent external cohort and, eventually, prospectively in the intended workflow. The 303-record Cleveland subset and its 61-record holdout do not constitute clinical validation.
+- Define the intended prediction time point and exclude predictors that would not be available then. In particular, `ca` and `thal` are additional diagnostic-test variables and can create information-timing concerns.
+
+The outer test results in Notebook 09 have already been inspected and reported. Do not use that same test partition to select new contexts, hyperparameters, thresholds or architectures. Further model development should use resampling within the development data; a genuinely confirmatory result requires new independent evaluation data.
+
+## Experiment rules
+
+- Do not use `num` or the derived binary target as an input feature.
+- Fit binning thresholds, imputation, scaling and encoding on the training partition only.
+- Build the formal context, concept lattice and concept graph from training records only.
+- Keep validation and test labels out of concept mining and structural concept selection.
+- Use identical data splits when comparing models and representations.
+- Report results as benchmark experiments. This dataset is not a clinical validation set.
+- Interpret concept-level label proportions as descriptive associations, not clinical rules or individual risks.
+- Restrict predictors to information available at the intended decision point; treat post-diagnostic variables with explicit caution.
+- Do not claim clinical readiness without independent external and prospective evaluation.
 
 ## Setup
 
