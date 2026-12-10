@@ -33,7 +33,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Concept-selection strategies compared: support, delta-stability, separation, log-lift and purity
 - Weighted concept adjacency and beta-based density pruning implemented
 - GraphSAGE and shared two-branch concept model added
-- Sensitivity analysis and final test evaluation are next
+- First validation comparison completed; classical baselines currently outperform the graph models
+- Sensitivity analysis, feature ablation and final test evaluation are next
 
 ## Project structure
 
