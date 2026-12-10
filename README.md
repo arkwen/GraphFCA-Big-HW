@@ -36,7 +36,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Sample-level GraphSAGE, concept-only, CLSAGE-add and CLSAGE-concat models implemented.
 - Sensitivity to `k` and `beta` evaluated in Notebook 08.
 - Feature ablation without `ca` and `thal` evaluated in Notebook 08.
-- Four classical ML baselines implemented and evaluated in Notebooks 07 and 09: Logistic Regression, RBF SVM, kNN and Random Forest.
+- Four classical ML baselines implemented on the `q3_onehot` formal context and evaluated in Notebooks 07 and 09: Logistic Regression, RBF SVM, kNN and Random Forest. Raw-table baselines remain to be added.
 - Final comparison on the fixed 61-record outer test partition completed in Notebook 09.
 - Concept catalogue, individual prediction decomposition and a prediction-linked Hasse subgraph added in Notebook 09.
 - Five-context validation experiment and domain-readable concept explanations added in Notebook 10.
@@ -59,7 +59,14 @@ There are two important qualifications:
 - Notebook 10 compares all five contexts using only Logistic Regression and Random Forest as classical baselines. RBF SVM and kNN are not yet repeated across all five contexts.
 - The classical hyperparameters are fixed rather than systematically tuned using the same cross-validation budget as the neural models. The current comparison is a reasonable baseline suite, but not an exhaustive or fully optimised benchmark.
 
-The current baselines are therefore **valid and sufficient for the homework's minimum four-model requirement**, but they can be strengthened. The most useful additions are a majority-class `DummyClassifier`, Bernoulli Naive Bayes for binary attributes, and a classical pipeline on the original mixed continuous/categorical features. The latter is important because the existing classical baselines share the same discretised representation as CLSAGE and therefore do not measure how much information the binarisation itself may discard.
+The four algorithms are a valid first baseline suite, but the current comparison is representation-matched rather than a full comparison against conventional tabular ML: all four receive the same discretised `q3_onehot` matrix as the neural models.
+
+The final report should contain **two clearly labelled baseline tracks**:
+
+1. **Main tabular baselines:** train standard ML models on the original 13-column mixed-type patient table. Use numeric imputation and scaling for Logistic Regression, RBF SVM and kNN; explicit categorical imputation and one-hot encoding for nominal variables; and a documented treatment of ordinal variables such as `slope` and `ca`. Fit every preprocessing step inside a scikit-learn Pipeline/ColumnTransformer using only the training partition. Random Forest should use the same leakage-safe feature preparation, without requiring numeric scaling.
+2. **Representation-matched baselines:** retain the existing Logistic Regression, RBF SVM, kNN and Random Forest results on `q3_onehot`. Add Bernoulli Naive Bayes and, ideally, a DummyClassifier as simple controls. These models help isolate the value of the graph/concept architecture from the choice of input representation.
+
+Do not treat the integer codes of nominal variables such as `cp`, `restecg` or `thal` as continuous measurements. The original-table preprocessing must preserve their categorical meaning. The two tracks answer different questions and should not be collapsed into a single leaderboard.
 
 ### What the current results support
 
@@ -67,7 +74,6 @@ Notebook 09 evaluates the `q3_onehot` setup on the 61-record outer test partitio
 
 - kNN has the highest single-model balanced accuracy (0.886) and F1 (0.877) among the reported models.
 - The five-seed MLP ensemble has the highest ROC-AUC (0.949) and average precision (0.945). Across individual seeds, MLP averages ROC-AUC 0.947 and average precision 0.943.
-- kNN has the highest single-model balanced accuracy (0.886) and F1 (0.877).
 - Across five neural seeds, CLSAGE-concat averages ROC-AUC 0.943 and average precision 0.933, compared with 0.937 and 0.925 for sample-only GraphSAGE. Its balanced accuracy and F1 (0.861 and 0.852) are almost unchanged relative to GraphSAGE (0.863 and 0.853).
 - CLSAGE-add averages ROC-AUC 0.938 and average precision 0.925, close to GraphSAGE at 0.937 and 0.925. Its thresholded metrics are also similar.
 - The five-seed CLSAGE-add ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.942 and average precision 0.929. The GraphSAGE ensemble has the same balanced accuracy and F1, with ROC-AUC 0.938 and average precision 0.927.
@@ -78,13 +84,16 @@ Notebook 10 reports an exploratory comparison of five contexts on a 49-record va
 
 ### Not completed / remaining limitations
 
-- Repeat the full five-context comparison with all four classical baselines, not only Logistic Regression and Random Forest.
-- Add a majority-class dummy baseline and, preferably, Bernoulli Naive Bayes for the binary formal contexts.
-- Add classical baselines trained on the original mixed-type features, with imputation, categorical encoding and scaling fitted inside each training fold.
+- Add the main classical ML comparison on the original mixed-type patient table, with leakage-safe imputation, categorical encoding and scaling fitted inside each training fold.
+- Keep a separate representation-matched comparison on formal-context attributes. Repeat all four existing classical models across the five contexts if the comparison of binarisations is intended to include traditional ML as well as neural models.
+- Add a majority-class `DummyClassifier` and Bernoulli Naive Bayes as controls for the binary formal contexts.
+- Tune classical hyperparameters using the same development data budget and split protocol as the neural models; do not tune against the already inspected outer test set.
 - Compare alternative kNN distance/scaling choices. Standardising binary columns can give rare attributes disproportionate influence on Euclidean distance.
 - Use a more rigorous common model-selection protocol. In particular, separate early stopping from evaluation in Notebook 10, or use nested/repeated stratified cross-validation with the full binarisation, lattice mining and concept selection rebuilt inside every training fold.
 - Add uncertainty estimates over data splits or bootstrap samples. The reported neural seed standard deviations measure variation across initialisations on the same records; they are not confidence intervals for population performance.
 - Add probability calibration analysis (for example, Brier score and calibration curves) and, before any decision-support claim, threshold-specific clinical utility analysis.
+- Prepare the actual homework report. The README documents the project but is not a substitute for the requested report with a methods description, complete comparison tables, plots, ablations, sensitivity analysis and discussion.
+- Prepare the presentation: the homework rubric reserves up to three points for a clear explanation of the method, results, key ablations and prediction-linked lattice visualisation.
 - Evaluate on an independent external cohort and, eventually, prospectively in the intended workflow. The 303-record Cleveland subset and its 61-record holdout do not constitute clinical validation.
 - Define the intended prediction time point and exclude predictors that would not be available then. In particular, `ca` and `thal` are additional diagnostic-test variables and can create information-timing concerns.
 
