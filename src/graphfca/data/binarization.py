@@ -148,6 +148,8 @@ def _nominal_block(frame: pd.DataFrame) -> pd.DataFrame:
 
     for feature, levels in NOMINAL_LEVELS.items():
         values = pd.to_numeric(frame[feature], errors="coerce")
+        if values.isna().any() and feature not in MISSING_INDICATOR_COLUMNS:
+            raise ValueError(f"{feature} contains missing values")
         valid = values.isna() | values.isin(levels)
         if not valid.all():
             unknown = sorted(values.loc[~valid].unique().tolist())
@@ -176,6 +178,8 @@ def _ordinal_block(
 
     for feature, levels in ORDINAL_LEVELS.items():
         values = pd.to_numeric(frame[feature], errors="coerce")
+        if values.isna().any() and feature not in MISSING_INDICATOR_COLUMNS:
+            raise ValueError(f"{feature} contains missing values")
         valid = values.isna() | values.isin(levels)
         if not valid.all():
             unknown = sorted(values.loc[~valid].unique().tolist())
