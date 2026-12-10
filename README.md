@@ -2,7 +2,7 @@
 
 Course project on combining GraphSAGE with Formal Concept Analysis (FCA).
 
-The implementation follows the CLSAGE idea from Shao et al. (2023). The concept graph is built from a classical concept lattice over a binary formal context. The project also compares several concept selection measures.
+The project follows the CLSAGE idea from Shao et al. (2023), using a classical concept lattice mined from binary attributes. Concept selection and the final concept graph are implemented as separate stages.
 
 The assignment is available in [HW README](HW%20README.md).
 
@@ -26,14 +26,11 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 
 - Dataset selected and inspected
 - Exploratory data analysis completed
-- Feature definitions and missing values documented
-- Reusable binary-context builder implemented
-- Quantile, ordinal and clinical-reference encodings compared in a notebook
-- Exact In-Close2 concept enumeration implemented and checked on small contexts
-- Hasse diagram construction implemented and checked against a pairwise reference
-- Caspailleur added for library-based concept mining and cover-relation validation
-- FCApy added for lattice-fragment visualisation
-- Concept selection and CLSAGE graph construction are the next steps
+- Five binary-context configurations implemented and compared
+- Caspailleur used for concept mining and direct lattice relations
+- FCApy used for local Hasse-diagram visualisation
+- Concept support, intent sizes, delta-stability and training-set purity inspected
+- Concept selection and CLSAGE graph construction are next
 
 ## Project structure
 
@@ -41,8 +38,6 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 .
 ├── docs/
 │   ├── fca_libraries.md
-│   ├── formal_concept_enumeration.md
-│   ├── hasse_diagram.md
 │   └── heart_disease_dataset_card.md
 ├── notebooks/
 │   ├── 01_heart_disease_eda.ipynb
@@ -51,19 +46,13 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   └── 04_hasse_diagram.ipynb
 ├── src/
 │   └── graphfca/
-│       ├── data/
-│       │   ├── binarization.py
-│       │   └── schema.py
-│       └── fca/
-│           ├── __init__.py
-│           ├── hasse.py
-│           └── inclose.py
+│       └── data/
+│           ├── binarization.py
+│           └── schema.py
 ├── tests/
 │   ├── test_binarization.py
-│   ├── test_inclose.py
-│   └── test_hasse.py
+│   └── test_caspailleur.py
 ├── HW README.md
-├── README.md
 └── requirements.txt
 ```
 
@@ -76,7 +65,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Run the notebooks from the repository root. The notebooks load the dataset from UCI using `ucimlrepo`. The FCA library comparison and lattice visualisation in notebook 04 require the additional dependencies listed in `requirements.txt`.
+Run the notebooks from the repository root. Caspailleur performs the concept mining, while FCApy and NetworkX are used for visualisation.
 
 Run the test suite with:
 
@@ -87,15 +76,16 @@ pytest
 ## Experiment rules
 
 - Do not use `num` or the derived binary target as an input feature.
-- Fit imputers, scalers and binning thresholds on the training fold only.
+- Fit binning thresholds on the training fold only.
 - Build the formal context, concept lattice and concept graph from training records only.
 - Keep the test records out of concept selection.
 - Use the same cross-validation splits for all models.
-- Report the results as benchmark experiments. This dataset is not a clinical validation set.
+- Report results as benchmark experiments. This dataset is not a clinical validation set.
 
 ## References
 
 1. Shao et al. (2023), [Graph neural networks induced by concept lattices for classification](https://doi.org/10.1016/j.ijar.2023.01.001).
 2. Hamilton et al. (2017), [Inductive Representation Learning on Large Graphs](https://proceedings.neurips.cc/paper/2017/file/5dd9db5e033da9c6fb5ba83c7a7ebea9-Paper.pdf).
 3. Kuznetsov and Makhalova (2018), [On interestingness measures of formal concepts](https://doi.org/10.1016/j.ins.2018.02.032).
-4. Andrews (2011), [In-Close2, a High Performance Formal Concept Miner](https://shura.shu.ac.uk/5068/).
+4. Caspailleur, [source repository](https://github.com/smartFCA/caspailleur).
+5. FCApy, [source repository](https://github.com/EgorDudyrev/FCApy).

@@ -1,45 +1,39 @@
 # FCA libraries
 
-## Choice
+## Main FCA implementation
 
-The project uses two libraries from the software list in the assignment:
+Caspailleur is the only FCA engine used by the project. It mines the complete concept set from a binary pandas DataFrame and returns the concept extents, intents, support and order information.
 
-- Caspailleur for mining concepts and the immediate subconcept relation in binary contexts.
-- FCApy for drawing line diagrams of small lattices and selected Hasse fragments.
+The project requests these columns from `mine_concepts`:
 
-Paspailleur is not used in the current pipeline. It focuses on pattern structures and complex non-binary descriptions, while the project converts the data into a binary formal context before FCA.
+- `extent` and `intent`: the two parts of each formal concept;
+- `support`: the number of objects in the extent;
+- `delta_stability`: a local robustness measure;
+- `previous_concepts`: immediate subconcepts;
+- `next_concepts`: immediate superconcepts.
 
-## Caspailleur
+Use `previous_concepts` for Hasse edges. The `sub_concepts` field is transitive and must not be interpreted as an edge list. Caspailleur returns concepts ordered by the selected sorting parameter, so concept IDs are library row indices and must not be assumed to be stable across different settings.
 
-Caspailleur accepts a pandas DataFrame with binary values. Its `mine_concepts` function returns concept extents, intents, supports and order information.
+The project previously included independent In-Close2 and Hasse implementations. They were removed after Caspailleur returned exactly the same concept sets and cover relations for all five Heart Disease contexts. A small integration test now checks the library's output on simple and random contexts.
 
-For Hasse edges, use `previous_concepts`. In Caspailleur this field stores the immediate subconcepts of each concept. The `sub_concepts` field stores all subconcepts in the transitive closure and must not be treated as a list of Hasse edges.
+## Visualisation
 
-The notebook compares Caspailleur's concept set and immediate subconcept relation with the independent In-Close2 and Hasse implementations. Concept pairs are matched by their extent and intent, not by library-specific row identifiers.
+FCApy is used only for line-diagram visualisation. Its `LineVizNx` visualiser draws a `POSet` using NetworkX. Notebook 04 builds a local neighbourhood around a real concept and passes the direct Caspailleur relations as `children_dict`.
 
-Caspailleur also provides `delta_stability`. This measure is not the same as classical formal-concept stability. The project will keep the names distinct and treat delta-stability as a separate selection criterion.
+The values in FCApy's `children_dict` must be set-like objects such as `frozenset`, not tuples. The complete Heart Disease lattice has tens of thousands of nodes, so the notebook displays a labelled local fragment instead of an unreadable full plot.
 
-## FCApy
+## Measures
 
-FCApy provides formal-context, concept-lattice and partially ordered set classes. Its `LineVizNx` visualizer draws line diagrams using NetworkX.
+Caspailleur's `delta_stability` is not the same as classical formal-concept stability. The project will keep these measures distinct when comparing concept-selection strategies. Label-dependent purity is calculated only after concept mining and only from training labels.
 
-A complete lattice over the heart-disease context has tens of thousands of concepts, so plotting all vertices and labels is not useful. Notebook 04 therefore contains:
+## Licensing
 
-1. a complete four-concept example, to illustrate the full lattice;
-2. a local connected fragment from the real Hasse diagram, with support and intent labels.
-
-The local plot is not used as a substitute for the full Hasse relation.
-
-## Reproducibility and licensing
-
-The project keeps its In-Close2 and Hasse code as an independent reference implementation. This makes it possible to check whether the library returns the same concepts and cover edges.
-
-The PyPI releases used as minimum requirements are Caspailleur 0.2.2 and FCApy 0.1.4.5. Both upstream projects declare GPL-3.0. Before assigning a different licence to this repository or redistributing a combined application, check the licence compatibility and distribution conditions.
+Caspailleur and FCApy declare GPL-3.0. Check the licence terms before redistributing a combined application or changing this repository's licence.
 
 ## References
 
-- Caspailleur: https://pypi.org/project/caspailleur/
-- Caspailleur source: https://github.com/smartFCA/caspailleur
-- FCApy: https://pypi.org/project/fcapy/
+- Caspailleur: https://github.com/smartFCA/caspailleur
+- Caspailleur on PyPI: https://pypi.org/project/caspailleur/
+- FCApy: https://github.com/EgorDudyrev/FCApy
 - FCApy documentation: https://fcapy.readthedocs.io/en/latest/
-- Paspailleur documentation: https://smartfca.github.io/paspailleur/
+- Paspailleur: https://smartfca.github.io/paspailleur/
