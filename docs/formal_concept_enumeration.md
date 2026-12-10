@@ -28,7 +28,7 @@ For concepts C1 = (A1, B1) and C2 = (A2, B2), the subconcept order is:
 
     C1 <= C2 iff A1 is a subset of A2 iff B2 is a subset of B1.
 
-The next implementation step is to construct the cover relation (Hasse diagram) and verify that every edge is a cover, not just an arbitrary comparable pair.
+The cover relation is implemented separately in [hasse_diagram.md](hasse_diagram.md). It verifies that every edge is a cover, not just an arbitrary comparable pair.
 
 ## References
 

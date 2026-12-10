@@ -2,7 +2,7 @@
 
 Course project on combining GraphSAGE with Formal Concept Analysis (FCA).
 
-The implementation follows the CLSAGE idea from Shao et al. (2023). The original concept-based graph will be replaced with a classical concept lattice built from a binary formal context. The project will also compare several concept selection measures.
+The implementation follows the CLSAGE idea from Shao et al. (2023). The concept graph is built from a classical concept lattice over a binary formal context. The project also compares several concept selection measures.
 
 The assignment is available in [HW README](HW%20README.md).
 
@@ -30,7 +30,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Reusable binary-context builder implemented
 - Quantile, ordinal and clinical-reference encodings compared in a notebook
 - Exact In-Close2 concept enumeration implemented and checked on small contexts
-- Hasse diagram construction, concept selection and graph construction are next
+- Hasse diagram builder implemented with cover-relation checks
+- Concept selection and CLSAGE graph construction are the next steps
 
 ## Project structure
 
@@ -52,7 +53,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │           └── inclose.py
 ├── tests/
 │   ├── test_binarization.py
-│   └── test_inclose.py
+│   ├── test_inclose.py
+│   └── test_hasse.py
 ├── HW README.md
 ├── README.md
 └── requirements.txt
