@@ -12,10 +12,10 @@ The experiments use the Cleveland subset of the UCI Heart Disease dataset.
 
 - 303 patient records
 - 13 input features
-- Original target: \`num\`, with values from 0 to 4
-- Main task: binary classification, where \`num = 0\` means no disease and \`num > 0\` means disease is present
+- Original target: `num`, with values from 0 to 4
+- Main task: binary classification, where `num = 0` means no disease and `num > 0` means disease is present
 - Target distribution: 164 records without disease and 139 with disease
-- Missing values: 4 in \`ca\` and 2 in \`thal\`
+- Missing values: 4 in `ca` and 2 in `thal`
 
 The original five-level target is kept for analysis. The binary target is used for the main classification experiments.
 
@@ -33,7 +33,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 
 ## Project structure
 
-\`\`\`text
+```text
 .
 ├── docs/
 │   └── heart_disease_dataset_card.md
@@ -50,28 +50,28 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 ├── HW README.md
 ├── README.md
 └── requirements.txt
-\`\`\`
+```
 
 ## Setup
 
 Use Python 3.10 or newer.
 
-\`\`\`bash
+```bash
 pip install -r requirements.txt
 jupyter lab
-\`\`\`
+```
 
-Run the notebooks from the repository root. The notebooks load the dataset from UCI using \`ucimlrepo\`.
+Run the notebooks from the repository root. The notebooks load the dataset from UCI using `ucimlrepo`.
 
 Run the binarization tests with:
 
-\`\`\`bash
+```bash
 pytest
-\`\`\`
+```
 
 ## Experiment rules
 
-- Do not use \`num\` or the derived binary target as an input feature.
+- Do not use `num` or the derived binary target as an input feature.
 - Fit imputers, scalers and binning thresholds on the training fold only.
 - Build the formal context, concept lattice and concept graph from training records only.
 - Keep the test records out of concept selection.
