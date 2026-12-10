@@ -6,3 +6,6 @@ matplotlib>=3.9
 scikit-learn
 ucimlrepo
 pytest
+caspailleur>=0.2.2
+fcapy>=0.1.4.5
+networkx>=2.8

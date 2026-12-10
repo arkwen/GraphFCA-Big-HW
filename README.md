@@ -30,7 +30,9 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Reusable binary-context builder implemented
 - Quantile, ordinal and clinical-reference encodings compared in a notebook
 - Exact In-Close2 concept enumeration implemented and checked on small contexts
-- Hasse diagram builder implemented with cover-relation checks
+- Hasse diagram construction implemented and checked against a pairwise reference
+- Caspailleur added for library-based concept mining and cover-relation validation
+- FCApy added for lattice-fragment visualisation
 - Concept selection and CLSAGE graph construction are the next steps
 
 ## Project structure
@@ -38,6 +40,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 ```text
 .
 ├── docs/
+│   ├── fca_libraries.md
 │   ├── formal_concept_enumeration.md
 │   ├── hasse_diagram.md
 │   └── heart_disease_dataset_card.md
@@ -73,7 +76,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Run the notebooks from the repository root. The notebooks load the dataset from UCI using `ucimlrepo`.
+Run the notebooks from the repository root. The notebooks load the dataset from UCI using `ucimlrepo`. The FCA library comparison and lattice visualisation in notebook 04 require the additional dependencies listed in `requirements.txt`.
 
 Run the test suite with:
 
