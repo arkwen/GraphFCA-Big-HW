@@ -155,7 +155,13 @@ def test_time_limit_raises_without_returning_partial_diagram():
 def test_collection_with_only_top_and_bottom_is_rejected():
     context = np.array([[1, 0], [0, 1]], dtype=np.uint8)
     concepts = enumerate_formal_concepts(context)
-    selected = [concepts[0], concepts[2]]
+    all_objects = (1 << context.shape[0]) - 1
+    all_attributes = (1 << context.shape[1]) - 1
+    top = next(concept for concept in concepts if concept.extent_bits == all_objects)
+    bottom = next(
+        concept for concept in concepts if concept.intent_bits == all_attributes
+    )
+    selected = [top, bottom]
 
     with pytest.raises(ValueError, match="incomplete"):
         build_hasse_diagram(selected, context)
