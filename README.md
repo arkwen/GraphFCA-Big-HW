@@ -88,18 +88,6 @@ Notebook 10 reports an exploratory comparison of five contexts on a 49-record va
 
 The outer test results in Notebook 09 have already been inspected and reported. Do not use that same test partition to select new contexts, hyperparameters, thresholds or architectures. Further model development should use resampling within the development data; a genuinely confirmatory result requires new independent evaluation data.
 
-## Experiment rules
-
-- Do not use `num` or the derived binary target as an input feature.
-- Fit binning thresholds, imputation, scaling and encoding on the training partition only.
-- Build the formal context, concept lattice and concept graph from training records only.
-- Keep validation and test labels out of concept mining and structural concept selection.
-- Use identical data splits when comparing models and representations.
-- Report results as benchmark experiments. This dataset is not a clinical validation set.
-- Interpret concept-level label proportions as descriptive associations, not clinical rules or individual risks.
-- Restrict predictors to information available at the intended decision point; treat post-diagnostic variables with explicit caution.
-- Do not claim clinical readiness without independent external and prospective evaluation.
-
 ## Setup
 
 Use Python 3.10 or newer.
@@ -120,14 +108,14 @@ pytest
 ## Experiment rules
 
 - Do not use `num` or the derived binary target as an input feature.
-- Fit binning thresholds on the training fold only.
+- Fit binning thresholds, imputation, scaling and encoding on the training partition only.
 - Build the formal context, concept lattice and concept graph from training records only.
-- Keep the test records out of concept selection.
-- Use the same inner validation split for all models being compared.
+- Keep validation and test labels out of concept mining and structural concept selection.
+- Use identical data splits when comparing models and representations.
 - Report results as benchmark experiments. This dataset is not a clinical validation set.
 - Interpret concept-level label proportions as descriptive associations, not clinical rules or individual risks.
 - Restrict predictors to information available at the intended decision point; treat post-diagnostic variables with explicit caution.
-- Do not claim clinical readiness without independent external and prospective evaluation.
+- Do not use the inspected outer test partition to choose further settings. New confirmatory claims require independent evaluation data.
 
 ## References
 
