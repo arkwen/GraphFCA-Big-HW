@@ -40,6 +40,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Final comparison on the fixed 61-record outer test partition completed in Notebook 09.
 - Concept catalogue, individual prediction decomposition and a prediction-linked Hasse subgraph added in Notebook 09.
 - Five-context validation experiment and domain-readable concept explanations added in Notebook 10.
+- Final written report and 12-slide presentation prepared from the compiled notebook results. Both state the validation and external-validity limitations explicitly.
 
 ### Baseline audit
 
@@ -61,7 +62,7 @@ There are two important qualifications:
 
 The four algorithms are a valid first baseline suite, but the current comparison is representation-matched rather than a full comparison against conventional tabular ML: all four receive the same discretised `q3_onehot` matrix as the neural models.
 
-The final report should contain **two clearly labelled baseline tracks**:
+The current report presents the implemented representation-matched track on `q3_onehot`. The original mixed-type table baseline remains an important missing experiment. A complete future comparison should keep two tracks separate:
 
 1. **Main tabular baselines:** train standard ML models on the original 13-column mixed-type patient table. Use numeric imputation and scaling for Logistic Regression, RBF SVM and kNN; explicit categorical imputation and one-hot encoding for nominal variables; and a documented treatment of ordinal variables such as `slope` and `ca`. Fit every preprocessing step inside a scikit-learn Pipeline/ColumnTransformer using only the training partition. Random Forest should use the same leakage-safe feature preparation, without requiring numeric scaling.
 2. **Representation-matched baselines:** retain the existing Logistic Regression, RBF SVM, kNN and Random Forest results on `q3_onehot`. Add Bernoulli Naive Bayes and, ideally, a DummyClassifier as simple controls. These models help isolate the value of the graph/concept architecture from the choice of input representation.
@@ -92,12 +93,11 @@ Notebook 10 reports an exploratory comparison of five contexts on a 49-record va
 - Use a more rigorous common model-selection protocol. In particular, separate early stopping from evaluation in Notebook 10, or use nested/repeated stratified cross-validation with the full binarisation, lattice mining and concept selection rebuilt inside every training fold.
 - Add uncertainty estimates over data splits or bootstrap samples. The reported neural seed standard deviations measure variation across initialisations on the same records; they are not confidence intervals for population performance.
 - Add probability calibration analysis (for example, Brier score and calibration curves) and, before any decision-support claim, threshold-specific clinical utility analysis.
-- Prepare the actual homework report. The README documents the project but is not a substitute for the requested report with a methods description, complete comparison tables, plots, ablations, sensitivity analysis and discussion.
-- Prepare the presentation: the homework rubric reserves up to three points for a clear explanation of the method, results, key ablations and prediction-linked lattice visualisation.
+- Add a controlled binary-versus-weighted concept-adjacency ablation to isolate the effect of multi-valued edge weights.
 - Evaluate on an independent external cohort and, eventually, prospectively in the intended workflow. The 303-record Cleveland subset and its 61-record holdout do not constitute clinical validation.
 - Define the intended prediction time point and exclude predictors that would not be available then. In particular, `ca` and `thal` are additional diagnostic-test variables and can create information-timing concerns.
 
-The outer test results in Notebook 09 have already been inspected and reported. Do not use that same test partition to select new contexts, hyperparameters, thresholds or architectures. Further model development should use resampling within the development data; a genuinely confirmatory result requires new independent evaluation data.
+The final report and 12-slide presentation summarise the current compiled experiments. The outer test results in Notebook 09 have already been inspected and reported. Do not use that same test partition to select new contexts, hyperparameters, thresholds or architectures. Further model development should use resampling within the development data; a genuinely confirmatory result requires new independent evaluation data.
 
 ## Project structure
 
