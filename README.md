@@ -28,7 +28,7 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Exploratory data analysis completed
 - Feature definitions and missing values documented
 - Reusable binary-context builder implemented
-- Quantile binning and ordinal encodings compared in a notebook
+- Quantile, ordinal and clinical-reference encodings compared in a notebook
 - Formal concept lattice, concept selection and graph construction are next
 
 ## Project structure

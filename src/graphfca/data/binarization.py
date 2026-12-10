@@ -49,6 +49,25 @@ ORDINAL_LEVELS = {
 
 MISSING_INDICATOR_COLUMNS = {"ca", "thal"}
 
+CLINICAL_REFERENCE_CUTPOINTS = {
+    "trestbps": np.array([120.0, 130.0, 140.0]),
+    "chol": np.array([200.0, 240.0]),
+}
+
+CLINICAL_BIN_LABELS = {
+    "trestbps": (
+        "sbp_lt120",
+        "sbp_120_129",
+        "sbp_130_139",
+        "sbp_ge140",
+    ),
+    "chol": (
+        "tc_lt200",
+        "tc_200_239",
+        "tc_ge240",
+    ),
+}
+
 
 def _check_columns(frame: pd.DataFrame, columns: Sequence[str]) -> None:
     missing = sorted(set(columns) - set(frame.columns))
@@ -92,10 +111,37 @@ def fit_quantile_cutpoints(
     return cutpoints
 
 
+def fit_clinical_reference_cutpoints(
+    frame: pd.DataFrame,
+    fallback_n_bins: int = 3,
+    numeric_columns: Sequence[str] = NUMERIC_COLUMNS,
+) -> dict[str, np.ndarray]:
+    """Use reference thresholds for blood pressure and total cholesterol.
+
+    Quantile cutpoints for the remaining numeric features are fitted on the
+    supplied training records. The fixed reference thresholds do not depend
+    on the data split.
+    """
+    if not {"trestbps", "chol"}.issubset(numeric_columns):
+        raise ValueError("numeric_columns must include trestbps and chol")
+
+    cutpoints = fit_quantile_cutpoints(
+        frame,
+        n_bins=fallback_n_bins,
+        numeric_columns=numeric_columns,
+    )
+
+    for feature, edges in CLINICAL_REFERENCE_CUTPOINTS.items():
+        cutpoints[feature] = edges.copy()
+
+    return cutpoints
+
+
 def _numeric_block(
     frame: pd.DataFrame,
     cutpoints: Mapping[str, np.ndarray],
     numeric_columns: Sequence[str],
+    numeric_bin_labels: Mapping[str, Sequence[str]] | None = None,
 ) -> pd.DataFrame:
     _check_columns(frame, numeric_columns)
     missing_cutpoints = sorted(set(numeric_columns) - set(cutpoints))
@@ -121,8 +167,19 @@ def _numeric_block(
             raise ValueError(f"Cutpoints for {feature} must be strictly increasing")
 
         bin_codes = np.searchsorted(edges, array, side="right")
+        labels = None if numeric_bin_labels is None else numeric_bin_labels.get(feature)
+
+        if labels is not None:
+            if len(labels) != len(edges) + 1:
+                raise ValueError(
+                    f"{feature} needs {len(edges) + 1} labels, got {len(labels)}"
+                )
+            if len(set(labels)) != len(labels) or any(not label for label in labels):
+                raise ValueError(f"Invalid bin labels for {feature}")
+
         for bin_number in range(len(edges) + 1):
-            columns[f"{feature}__q{bin_number + 1}"] = (
+            label = labels[bin_number] if labels is not None else f"q{bin_number + 1}"
+            columns[f"{feature}__{label}"] = (
                 bin_codes == bin_number
             ).astype("uint8")
 
@@ -208,6 +265,7 @@ def build_formal_context(
     cutpoints: Mapping[str, np.ndarray],
     ordinal_encoding: str = "onehot",
     numeric_columns: Sequence[str] = NUMERIC_COLUMNS,
+    numeric_bin_labels: Mapping[str, Sequence[str]] | None = None,
 ) -> pd.DataFrame:
     """Convert records into a binary object-by-attribute incidence matrix.
 
@@ -225,7 +283,12 @@ def build_formal_context(
 
     context = pd.concat(
         [
-            _numeric_block(frame, cutpoints, numeric_columns),
+            _numeric_block(
+                frame,
+                cutpoints,
+                numeric_columns,
+                numeric_bin_labels=numeric_bin_labels,
+            ),
             _binary_block(frame),
             _nominal_block(frame),
             _ordinal_block(frame, ordinal_encoding),

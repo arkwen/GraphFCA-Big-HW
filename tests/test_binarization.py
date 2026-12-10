@@ -3,7 +3,9 @@ import pandas as pd
 import pytest
 
 from graphfca.data.binarization import (
+    CLINICAL_BIN_LABELS,
     build_formal_context,
+    fit_clinical_reference_cutpoints,
     fit_quantile_cutpoints,
 )
 
@@ -98,3 +100,40 @@ def test_unknown_category_is_rejected() -> None:
 
     with pytest.raises(ValueError, match="cp"):
         build_formal_context(invalid, cutpoints)
+
+
+
+def test_clinical_reference_cutpoints_and_labels() -> None:
+    frame = sample_frame()
+    train = frame.iloc[:4]
+
+    cutpoints = fit_clinical_reference_cutpoints(train, fallback_n_bins=3)
+    np.testing.assert_array_equal(cutpoints["trestbps"], [120, 130, 140])
+    np.testing.assert_array_equal(cutpoints["chol"], [200, 240])
+
+    context = build_formal_context(
+        train,
+        cutpoints,
+        numeric_bin_labels=CLINICAL_BIN_LABELS,
+    )
+
+    assert "trestbps__sbp_lt120" in context.columns
+    assert "trestbps__sbp_120_129" in context.columns
+    assert "trestbps__sbp_130_139" in context.columns
+    assert "trestbps__sbp_ge140" in context.columns
+    assert "chol__tc_lt200" in context.columns
+    assert "chol__tc_200_239" in context.columns
+    assert "chol__tc_ge240" in context.columns
+    assert set(context.to_numpy().ravel()).issubset({0, 1})
+
+
+def test_custom_numeric_labels_must_match_number_of_bins() -> None:
+    frame = sample_frame()
+    cutpoints = fit_quantile_cutpoints(frame.iloc[:4], n_bins=3)
+
+    with pytest.raises(ValueError, match="needs"):
+        build_formal_context(
+            frame.iloc[:2],
+            cutpoints,
+            numeric_bin_labels={"age": ("low", "high")},
+        )

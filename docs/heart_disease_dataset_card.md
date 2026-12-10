@@ -94,7 +94,9 @@ The current preprocessing experiment is implemented in \`notebooks/02_binarizati
 
 The reusable implementation is in \`src/graphfca/data/binarization.py\`. The notebook compares four contexts using one stratified split and checks that the train and test matrices have the same attribute schema. For the final model evaluation, the same fitting procedure must be repeated inside every cross-validation fold.
 
-The number of unique object profiles is reported as a basic context statistic. It is not the number of formal concepts in the lattice.
+The number of unique object profiles is reported as a basic context statistic. It is not the number of formal concepts in the lattice. The executed quantile experiment produced 238 to 240 unique profiles among 242 training objects, which suggests that the exact lattice may be large. This will be measured directly in the next stage.
+
+The EDA notebook also records the main distribution patterns and explains why the strong associations of `ca` and `thal` need a separate feature-availability comparison.
 
 ## Limitations
 
@@ -114,3 +116,10 @@ The number of unique object profiles is reported as a basic context statistic. I
 - Compare GraphSAGE on a cosine-similarity graph, the concept branch and CLSAGE.
 - Study the effect of the number of neighbours, concept selection strategy, number of retained concepts and edge-density threshold \`beta\`.
 - Compare the full feature set with the variant without \`ca\` and \`thal\`.
+
+
+## References for clinical-reference thresholds
+
+1. Jones et al. (2025), [2025 AHA/ACC Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults](https://doi.org/10.1161/CIR.0000000000001356).
+2. National Heart, Lung, and Blood Institute, [NCEP ATP III Guidelines At-A-Glance](https://www.nhlbi.nih.gov/files/docs/guidelines/atglance.pdf). The total-cholesterol categories are retained as a historical reference classification.
+3. Blumenthal et al. (2026), [2026 AHA/ACC Guideline on the Management of Dyslipidemia](https://professional.heart.org/en/science-news/2026-guideline-on-the-management-of-dyslipidemia).
