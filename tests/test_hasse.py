@@ -149,3 +149,13 @@ def test_time_limit_raises_without_returning_partial_diagram():
 
     with pytest.raises(HasseDiagramBuildLimitError):
         build_hasse_diagram(concepts, context, max_seconds=1e-12)
+
+
+
+def test_collection_with_only_top_and_bottom_is_rejected():
+    context = np.array([[1, 0], [0, 1]], dtype=np.uint8)
+    concepts = enumerate_formal_concepts(context)
+    selected = [concepts[0], concepts[2]]
+
+    with pytest.raises(ValueError, match="incomplete"):
+        build_hasse_diagram(selected, context)

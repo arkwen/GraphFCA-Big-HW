@@ -192,6 +192,21 @@ def build_hasse_diagram(
 
         intent_to_id[intent_bits] = concept_id
 
+    top_ids = [
+        concept_id
+        for concept_id, concept in enumerate(concepts)
+        if concept.extent_bits == all_objects
+    ]
+    bottom_ids = [
+        concept_id
+        for concept_id, concept in enumerate(concepts)
+        if concept.intent_bits == all_attributes
+    ]
+    if len(top_ids) != 1 or len(bottom_ids) != 1:
+        raise ValueError(
+            "concept collection is incomplete: expected exactly one top and bottom"
+        )
+
     edges = []
 
     for upper_id, upper in enumerate(concepts):
@@ -238,7 +253,30 @@ def build_hasse_diagram(
             for lower_id, _ in minimal_candidates
         )
 
+    unique_edges = tuple(sorted(set(edges)))
+    lower_neighbors = [[] for _ in range(n_concepts)]
+    upper_neighbors = [[] for _ in range(n_concepts)]
+    for upper_id, lower_id in unique_edges:
+        lower_neighbors[upper_id].append(lower_id)
+        upper_neighbors[lower_id].append(upper_id)
+
+    def reachable(start: int, adjacency: list[list[int]]) -> set[int]:
+        reached = {start}
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            for neighbor in adjacency[node]:
+                if neighbor not in reached:
+                    reached.add(neighbor)
+                    stack.append(neighbor)
+        return reached
+
+    if len(reachable(top_ids[0], lower_neighbors)) != n_concepts:
+        raise ValueError("concept collection is incomplete or disconnected")
+    if len(reachable(bottom_ids[0], upper_neighbors)) != n_concepts:
+        raise ValueError("concept collection is incomplete or disconnected")
+
     return HasseDiagram(
         n_concepts=n_concepts,
-        edges=tuple(sorted(set(edges))),
+        edges=unique_edges,
     )
