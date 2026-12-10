@@ -88,6 +88,37 @@ Notebook 10 reports an exploratory comparison of five contexts on a 49-record va
 
 The outer test results in Notebook 09 have already been inspected and reported. Do not use that same test partition to select new contexts, hyperparameters, thresholds or architectures. Further model development should use resampling within the development data; a genuinely confirmatory result requires new independent evaluation data.
 
+## Project structure
+
+```text
+.
+├── docs/
+│   ├── fca_libraries.md
+│   └── heart_disease_dataset_card.md
+├── notebooks/
+│   ├── 01_heart_disease_eda.ipynb
+│   ├── 02_binarization.ipynb
+│   ├── 03_formal_concepts.ipynb
+│   ├── 04_hasse_diagram.ipynb
+│   ├── 05_concept_selection.ipynb
+│   ├── 06_concept_graph.ipynb
+│   ├── 07_graphsage_model.ipynb
+│   ├── 08_sensitivity_ablation.ipynb
+│   ├── 09_final_evaluation.ipynb
+│   └── 10_context_comparison_interpretability.ipynb
+├── src/
+│   └── graphfca/
+│       └── data/
+│           ├── binarization.py
+│           └── schema.py
+├── tests/
+│   ├── conftest.py
+│   ├── test_binarization.py
+│   └── test_caspailleur.py
+├── HW README.md
+└── requirements.txt
+```
+
 ## Setup
 
 Use Python 3.10 or newer.
