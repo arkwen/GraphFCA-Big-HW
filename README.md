@@ -34,7 +34,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 - Weighted concept adjacency and beta-based density pruning implemented
 - GraphSAGE and shared two-branch concept model added
 - First validation comparison completed; classical baselines currently outperform the graph models
-- Sensitivity analysis, feature ablation and final test evaluation are next
+- Sensitivity analysis and feature ablation added
+- Final outer-test evaluation is next
 
 ## Project structure
 
@@ -50,7 +51,8 @@ DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)
 │   ├── 04_hasse_diagram.ipynb
 │   ├── 05_concept_selection.ipynb
 │   ├── 06_concept_graph.ipynb
-│   └── 07_graphsage_model.ipynb
+│   ├── 07_graphsage_model.ipynb
+│   └── 08_sensitivity_ablation.ipynb
 ├── src/
 │   └── graphfca/
 │       └── data/
