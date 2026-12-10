@@ -1,79 +1,60 @@
-# GraphFCA: GraphSAGE over Classical Concept Lattices
+# GraphFCA: GraphSAGE and Formal Concept Analysis
 
-This repository contains a course project that combines an inductive GraphSAGE model with Formal Concept Analysis (FCA). The implementation follows the main idea of CLSAGE (Shao et al., 2023), but builds a **classical concept lattice from binarized attributes**, selects a manageable set of concepts, and constructs the concept graph from the lattice's direct Hasse relations.
+Course project on combining GraphSAGE with Formal Concept Analysis (FCA). The model uses a classical concept lattice built from binarized patient records. A selected subset of concepts forms a second graph branch, which shares GraphSAGE parameters with the patient graph branch.
 
-The project uses the Cleveland subset of the UCI Heart Disease dataset. The goal is to study whether a concept-based graph branch adds useful structure and inspectable explanations to a conventional sample-level graph model. The results are coursework experiments, not a clinically validated predictor.
+The experiments use the Cleveland subset of the UCI Heart Disease dataset. This is a small retrospective benchmark, not a clinically validated prediction system.
 
-**Start with the assignment brief:** [HW README](HW%20README.md).  
-**Recommended reading order:** this README → Notebooks 01–06 (data and FCA pipeline) → Notebooks 07–10 (models and evaluation).
+The original assignment is in [HW README](HW%20README.md).
 
----
+## Assignment requirements
 
-## 1. Assignment coverage
-
-The table maps the homework requirements to the actual implementation. “Completed” means that the corresponding experiment or implementation is present; it does not imply that every possible extension or validation study has been performed.
-
-| Homework requirement | Where it is addressed | Status and scope |
+| Requirement | Implementation | Status |
 |---|---|---|
-| Select a dataset, define the target, describe feature types and binarization | Dataset card; Notebooks 01–02 | **Completed.** Cleveland UCI data, 13 predictors, binary target, missing-value handling, and five binary-context configurations are documented. |
-| Compare at least four standard ML methods | Notebooks 07 and 09 | **Completed.** Logistic Regression, RBF SVM, kNN, and Random Forest are evaluated on the same q3 one-hot representation. This is a representation-matched baseline track; a separate baseline on the original mixed-type table is not implemented. |
-| Choose suitable metrics and fit/evaluate the neural model | Notebooks 07–10 | **Completed.** Balanced accuracy, F1, precision, recall, ROC-AUC, average precision, and confusion matrices are reported. Neural experiments use five random seeds. |
-| Build a CLSAGE-style model using a classical concept lattice | Notebooks 03–07 | **Completed.** The pipeline mines a classical lattice, selects concepts, retains direct Hasse relations, applies beta-based edge pruning, and shares the GraphSAGE encoder between branches. |
-| Explore improvements to binarization, concept selection, and architecture | Notebooks 02, 05, 08, and 10 | **Implemented and compared.** Five formal contexts, five concept-selection criteria, k/beta sensitivity, feature ablation, concept-only readout, and additive/concatenative fusion are explored. The experiments do not show a consistent performance gain across all metrics. |
-| Prepare a comparative report and presentation | Separate final deliverables | **Prepared separately.** A written report and a presentation were produced from the compiled notebook results. |
+| Choose a dataset, define the target and describe binarization | Dataset card, Notebooks 01-02 | Completed. The project uses 13 predictors and five binary-context configurations. |
+| Compare at least four standard ML methods | Notebooks 07 and 09 | Completed. Logistic Regression, RBF SVM, kNN and Random Forest are compared on q3 one-hot attributes. A separate baseline on the original mixed-type table is not included. |
+| Select metrics and evaluate the neural model | Notebooks 07-10 | Completed. Balanced accuracy, F1, precision, recall, ROC-AUC, average precision and confusion matrices are reported. Neural models use five random seeds. |
+| Build CLSAGE using a classical concept lattice | Notebooks 03-07 | Completed. The pipeline mines the lattice, selects concepts, keeps direct Hasse edges, prunes the concept graph by beta and shares the GraphSAGE encoder between branches. |
+| Explore binarization, concept selection and architecture changes | Notebooks 02, 05, 08 and 10 | Completed as experiments. Five contexts, five selection criteria, k/beta sensitivity, feature ablation, concept-only readout and two fusion variants are compared. |
+| Prepare a report and presentation | Separate deliverables | Prepared from the compiled notebook results. The report and 12-slide presentation are not stored in this repository. |
 
-### What the implementation demonstrates
+The project meets the main implementation requirements. It does not show that CLSAGE consistently outperforms the baselines. On the outer holdout, kNN has the highest balanced accuracy and F1 among single models. MLP has the highest ROC-AUC and average precision. CLSAGE-concat has slightly higher ranking metrics than GraphSAGE, while their balanced accuracy and F1 are almost the same.
 
-- The classical lattice is built from training data, not from validation or outer-test records.
-- The selected concept graph is based on direct cover relations of the full lattice; it does not invent shortcut edges between selected concepts.
-- Concept attributes, support, and local stability are retained so that concept nodes can be inspected.
-- The final architecture includes sample-only GraphSAGE, a concept-only model, CLSAGE with additive fusion, and CLSAGE with concatenation.
-- The comparison includes standard ML baselines, sensitivity analysis, feature ablation, a five-context experiment, and an individual prediction explanation.
+## Dataset
 
-### What should not be claimed
+The project uses 303 records from the [Cleveland subset of the UCI Heart Disease dataset](https://archive.ics.uci.edu/dataset/45/heart+disease), DOI [10.24432/C52P4X](https://doi.org/10.24432/C52P4X).
 
-The project does **not** establish that CLSAGE is uniformly more accurate than GraphSAGE or standard ML. On the outer holdout, kNN has the best balanced accuracy and F1 among the single models, while MLP has the best ROC-AUC and average precision. CLSAGE-concat gives a small improvement in ranking metrics over sample-only GraphSAGE, but its balanced accuracy and F1 are essentially unchanged.
+- 13 input features.
+- Original target num has values from 0 to 4.
+- Binary target: num = 0 means no disease; num > 0 means disease present.
+- Class counts: 164 without disease and 139 with disease.
+- Missing values: four in ca and two in thal.
 
----
+The original target is retained for EDA. It and any target-derived field are excluded from the formal context and model inputs.
 
-## 2. Dataset and prediction target
+See [the dataset card](docs/heart_disease_dataset_card.md) for the feature dictionary, missing values, binning rules and limitations.
 
-The experiments use the 303-record Cleveland subset of the [UCI Heart Disease dataset](https://archive.ics.uci.edu/dataset/45/heart+disease) (DOI: [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)).
+## Notebooks
 
-- 303 records and 13 input features.
-- Original target: *num*, with values from 0 to 4.
-- Binary target: 0 means *num = 0* (no disease); 1 means *num > 0* (disease present).
-- Class counts: 164 records without disease and 139 with disease.
-- Six missing predictor values: four in *ca* and two in *thal*.
+Run the notebooks in numerical order. Each contains the code, explanations and saved outputs for its part of the experiment.
 
-The original target is retained for exploratory analysis. The binary target is used for the main classification experiments. The target and any target-derived field are excluded from the formal context and model inputs.
-
-The feature dictionary, missingness, clinical-reference cutpoints, and intended-use caveats are described in [the dataset card](docs/heart_disease_dataset_card.md).
-
----
-
-## 3. Notebook guide
-
-The notebooks form one ordered workflow. Each notebook has its own Markdown explanations, code, tables, plots, and saved outputs. Run them in numerical order when reproducing the complete analysis.
-
-| Notebook | Purpose and contents | Main output / homework link |
-|---|---|---|
-| [01 — Heart Disease EDA](notebooks/01_heart_disease_eda.ipynb) | Loads and inspects the Cleveland data; checks target distribution, feature types, missing values, and univariate/target-related patterns. It distinguishes numeric, binary, nominal, and ordinal variables. It also discusses why *ca* and *thal* need special attention: they describe additional diagnostic workup and may not be available at every intended prediction time. | Defines the dataset, target, and preprocessing assumptions. Supports requirement 1. |
-| [02 — Binarization](notebooks/02_binarization.ipynb) | Builds five object-by-attribute binary contexts: q3 one-hot, q3 cumulative, q4 one-hot, q4 cumulative, and clinical-reference. Numeric quantile cutpoints are fitted on training records only; nominal features are one-hot encoded; ordinal features use one-hot or cumulative encoding; missing *ca*/*thal* values receive explicit attributes. It checks that train and evaluation matrices share the same attribute schema. | Produces the binary formal contexts used by FCA and the models. Compares alternative discretization strategies. Supports requirements 1 and 5. |
-| [03 — Formal Concepts](notebooks/03_formal_concepts.ipynb) | Mines complete classical concept sets with Caspailleur. It inspects concept extents, intents, support, intent size, and delta-stability, and compares lattice sizes across the five contexts. | Establishes the classical lattice B(K) required by the assignment. Supports requirement 4. |
-| [04 — Hasse Diagram](notebooks/04_hasse_diagram.ipynb) | Builds and inspects direct cover relations between formal concepts. It distinguishes immediate Hasse edges from transitive subconcept relations and visualizes local, data-derived fragments rather than trying to draw the entire large lattice. | Provides the direct order relations used to construct the concept graph. Supports requirement 4 and the presentation's visual explanation. |
-| [05 — Concept Selection](notebooks/05_concept_selection.ipynb) | Compares five concept-selection criteria: support, delta-stability, separation, log-lift, and purity. It reports properties of selected concepts and discusses the trade-off between concept coverage, stability, and label association. The final model's structural selection is label-independent; purity is also examined as a descriptive/criterion comparison, not treated as an independent source of test information. | Defines a manageable, interpretable subset of concepts. Supports requirements 4 and 5. |
-| [06 — Concept Graph](notebooks/06_concept_graph.ipynb) | Converts selected concepts and the original direct Hasse relations into a weighted adjacency matrix. Edge direction reflects concept generality; weights are based on conditional support ratios. The notebook applies beta-based density pruning, row normalization, and visual/statistical inspection of the resulting graph. | Produces the concept-graph adjacency used by the concept branch. Supports requirement 4. |
-| [07 — GraphSAGE Model](notebooks/07_graphsage_model.ipynb) | Implements the sample-level GraphSAGE branch, concept-level branch, and CLSAGE fusion variants. The same encoder parameters are shared between the two branches. It compares neural variants with Logistic Regression, RBF SVM, kNN, and Random Forest on q3 one-hot attributes. This is the initial model experiment; its settings are not identical to the final configuration in Notebook 09. | Establishes the baseline architecture and four standard ML comparisons. Neural results are reported over five seeds. Supports requirements 2–4. |
-| [08 — Sensitivity and Ablation](notebooks/08_sensitivity_ablation.ipynb) | Studies the effect of the number of sample-graph neighbours k and concept-edge threshold beta. It also repeats the comparison after removing *ca* and *thal*, to examine the impact of diagnostic-workup features. | Shows how graph density and feature availability affect results. Supports requirement 5 and the assignment's request for sensitivity analysis. |
-| [09 — Final Evaluation](notebooks/09_final_evaluation.ipynb) | Runs the final q3 one-hot comparison on the fixed outer holdout. It compares the four classical methods with MLP, GraphSAGE, concept-only, CLSAGE-add, and CLSAGE-concat; reports single-model and five-seed ensemble metrics; and includes a confusion matrix. It also builds a concept catalogue, decomposes one prediction into sample/concept contributions, and displays a real prediction-linked Hasse fragment (16 nodes and 19 direct edges). | Main comparison table, final model configuration (k = 3, beta = 0.01), ensemble metrics, and individual explanation. Supports requirements 2–4 and 6. |
-| [10 — Context Comparison and Interpretability](notebooks/10_context_comparison_interpretability.ipynb) | Compares neural models across all five formal contexts. Logistic Regression and Random Forest are repeated as classical baselines for each context; RBF SVM and kNN are not repeated across all five. The notebook also presents domain-readable concept descriptions, training/validation label rates with Wilson intervals, and a feature-family allocation of concept contributions. The q4 cumulative explanation is an illustrative validation-based example, not a separately confirmed test result. | Compares representations and extends interpretability analysis. Supports requirement 5. |
+| Notebook | Contents |
+|---|---|
+| [01 - Heart Disease EDA](notebooks/01_heart_disease_eda.ipynb) | Loads the Cleveland data. Examines target distribution, feature types, missing values, numeric distributions and relationships with the target. Discusses the timing of ca and thal, which describe additional diagnostic tests. |
+| [02 - Binarization](notebooks/02_binarization.ipynb) | Builds five formal contexts: q3 one-hot, q3 cumulative, q4 one-hot, q4 cumulative and clinical-reference. Fits quantile boundaries on training data, encodes nominal and ordinal features, and adds missing-value attributes. |
+| [03 - Formal Concepts](notebooks/03_formal_concepts.ipynb) | Mines the complete classical concept sets with Caspailleur. Reports extents, intents, support, intent size, delta-stability, concept counts and cover-edge counts. |
+| [04 - Hasse Diagram](notebooks/04_hasse_diagram.ipynb) | Checks direct cover relations and visualizes local fragments of the full lattices. The full lattices are too large to plot clearly. |
+| [05 - Concept Selection](notebooks/05_concept_selection.ipynb) | Compares support, delta-stability, separation, log-lift and purity as concept-selection criteria. Examines selected concepts and the resulting subgraphs. |
+| [06 - Concept Graph](notebooks/06_concept_graph.ipynb) | Builds a weighted adjacency matrix from selected concepts and their original Hasse cover relations. Applies beta pruning and row normalization. |
+| [07 - GraphSAGE Model](notebooks/07_graphsage_model.ipynb) | Implements the patient graph branch, concept branch and CLSAGE fusion variants. Compares them with Logistic Regression, RBF SVM, kNN and Random Forest on q3 one-hot attributes. This is an earlier experiment; its settings differ from Notebook 09. |
+| [08 - Sensitivity and Ablation](notebooks/08_sensitivity_ablation.ipynb) | Varies the patient-graph neighbour count k and concept-edge threshold beta. Compares results with and without ca and thal. |
+| [09 - Final Evaluation](notebooks/09_final_evaluation.ipynb) | Evaluates q3 one-hot models on the 61-record outer holdout. Reports classical and neural baselines, five-seed results, a confusion matrix, a concept catalogue, one prediction decomposition and a prediction-linked Hasse fragment with 16 nodes and 19 edges. |
+| [10 - Context Comparison and Interpretability](notebooks/10_context_comparison_interpretability.ipynb) | Compares neural models across all five contexts. Logistic Regression and Random Forest are also compared across contexts. Includes readable concept descriptions, label-rate summaries and a decomposition of concept contributions. |
 
 ### Formal-context sizes
 
-The following counts refer to the 242-record outer development partition used for the lattice-size comparison. They are **not** the counts for the 193-record inner model-training subset; mining on a different training subset produces different lattice sizes.
+These counts are from the 242-record outer development partition. Lattices mined from the 193-record inner-training partition have different sizes.
 
-| Formal context | Attributes | Formal concepts | Direct cover edges |
+| Context | Attributes | Formal concepts | Direct cover edges |
 |---|---:|---:|---:|
 | q3 one-hot | 37 | 24,306 | 116,169 |
 | q3 cumulative | 35 | 18,382 | 86,732 |
@@ -81,59 +62,48 @@ The following counts refer to the 242-record outer development partition used fo
 | q4 cumulative | 39 | 15,984 | 71,911 |
 | Clinical-reference | 38 | 23,505 | 111,741 |
 
-The full lattices are too large to visualize as a single readable diagram. Notebook 04 therefore shows local fragments; Notebook 09 shows a prediction-linked fragment from the selected concept graph.
+## Method
 
----
+### Formal concepts
 
-## 4. Method in one place
+A formal context is a binary matrix. Rows represent patients, columns represent attributes, and a value of 1 indicates that a patient has the attribute. A formal concept consists of an extent (the records sharing the concept) and an intent (the attributes common to those records).
 
-### 4.1 Formal context and concept lattice
+Caspailleur mines the complete concept set and supplies the direct order relations. FCApy and NetworkX are used for diagrams. See [FCA library notes](docs/fca_libraries.md) for details.
 
-A formal context is a binary incidence matrix: rows are objects (patients), columns are attributes, and a value of 1 means that the object has the attribute. A formal concept consists of an **extent** (the objects sharing the concept) and an **intent** (the attributes shared by all objects in that extent).
+### Concept selection
 
-Caspailleur mines the complete classical concept set and provides the direct order relations. FCApy and NetworkX are used for line-diagram visualisation. See [FCA library notes](docs/fca_libraries.md) for implementation details and the distinction between direct covers and transitive relations.
+Notebook 05 compares five criteria: support, delta-stability, separation, log-lift and purity. Delta-stability is Caspailleur's local support-drop measure. It is not the same as classical formal-concept stability.
 
-### 4.2 Concept selection
+The structural selection used in the final model does not use class labels. Purity is examined separately as a label-dependent measure and is calculated from training labels only.
 
-The selection study compares support, delta-stability, separation, log-lift, and purity. Delta-stability here is Caspailleur's local robustness measure; it must not be described as classical integral concept stability. The final structural selection is independent of class labels and is bounded to keep the graph usable. The selected concepts retain their extents and intents for interpretation.
+### Graphs and model
 
-### 4.3 Sample graph and concept graph
+The patient graph is a symmetrized cosine k-nearest-neighbour graph built from binary patient profiles. A held-out patient connects to training nodes and does not send messages back into the training graph.
 
-The sample graph is constructed from similarity between binarized patient profiles using a symmetrized cosine k-nearest-neighbour graph. In the inductive setup, a held-out object connects to training objects; held-out nodes do not send messages back into the training graph.
+The concept graph keeps only direct Hasse cover relations between selected concepts. It does not add shortcut edges when intermediate concepts are removed. Edge weights use conditional support ratios. The beta parameter removes weaker edges, and the adjacency is normalized before message passing.
 
-The concept graph is an induced subgraph of the selected vertices under the **original Hasse cover relation**. Only direct cover relations already present in the full lattice are retained; the implementation does not add shortcut edges when intermediate concepts are omitted.
+The model has two branches:
 
-Concept-edge weights encode conditional support ratios between more general and more specific concepts. Beta prunes weaker existing edges to control graph density, and the resulting adjacency is normalized before message passing. This is deterministic weighted aggregation, not stochastic neighbour sampling.
+- GraphSAGE encodes patients on the cosine-similarity graph.
+- The concept branch uses the same GraphSAGE encoder on the concept graph. Concept embeddings are pooled for each patient when the patient's binary profile contains the concept intent.
 
-### 4.4 Model branches and fusion
+Three variants are compared: concept-only, CLSAGE-add and CLSAGE-concat. The latter combines sample and concept embeddings by concatenation.
 
-- **GraphSAGE branch:** learns patient embeddings on the sample-similarity graph.
-- **Concept branch:** uses the shared GraphSAGE encoder on the concept graph and pools concept embeddings back to a patient when the patient's binary profile contains the concept intent.
-- **Concept-only model:** evaluates the contribution of the concept branch without sample-graph fusion.
-- **CLSAGE-add:** combines sample and concept embeddings by addition.
-- **CLSAGE-concat:** concatenates the two embeddings before classification.
+## Evaluation and results
 
-Sharing encoder parameters between the sample and concept branches is part of the required architecture. Concatenation is one of the explored architecture modifications.
+The experiments use one fixed stratified split:
 
----
+- 242 records in the outer development partition.
+- 61 records in the outer holdout.
+- 193 records for model training and concept mining within the development partition.
+- 49 records for validation.
+- Five random seeds for neural models.
 
-## 5. Experimental protocol and results
+The 49-record validation set is used both for early stopping and for reporting validation metrics in Notebooks 07, 08 and 10. Those metrics are exploratory. The 61-record outer holdout in Notebook 09 has already been inspected. Do not use it for further model selection.
 
-### 5.1 Splits and training
+### Outer-holdout results
 
-The executed protocol uses one fixed stratified outer split:
-
-- 242 records in the outer development partition;
-- 61 records in the outer holdout;
-- within development, 193 records for model training and 49 for validation;
-- five random seeds for neural models;
-- classical baselines use fixed hyperparameters rather than a fully matched, exhaustive tuning budget.
-
-The 49-record validation partition is used both for early stopping and for reporting validation metrics in Notebooks 07, 08, and 10. These scores are development results, not an independent estimate of generalization. The 61-record outer holdout in Notebook 09 has already been inspected and reported. **Do not use it again to select architectures, thresholds, contexts, or hyperparameters.**
-
-### 5.2 Outer-holdout single-model comparison
-
-The following metrics are from the 61-record outer holdout. Neural entries are means across five random seeds; each classical baseline is fitted once. The table is reproduced from Notebook 09.
+Neural metrics below are means across five seeds. Each classical baseline is fitted once.
 
 | Model | Balanced accuracy | F1 | ROC-AUC | Average precision |
 |---|---:|---:|---:|---:|
@@ -147,75 +117,66 @@ The following metrics are from the 61-record outer holdout. Neural entries are m
 | CLSAGE-add | 0.860 | 0.850 | 0.938 | 0.925 |
 | CLSAGE-concat | 0.861 | 0.852 | 0.943 | 0.933 |
 
-Balanced accuracy and F1 capture thresholded classification quality under the moderately imbalanced target. ROC-AUC and average precision assess ranking quality. The results are mixed: kNN leads on balanced accuracy and F1, MLP leads on ROC-AUC and average precision, and CLSAGE-concat gives a small ROC-AUC/AP increase over GraphSAGE without improving its thresholded metrics.
+The five-seed CLSAGE-add ensemble has balanced accuracy 0.871, F1 0.862, ROC-AUC 0.942 and average precision 0.929. The GraphSAGE ensemble has the same balanced accuracy and F1, with ROC-AUC 0.938 and average precision 0.927.
 
-The five-seed CLSAGE-add probability ensemble reaches balanced accuracy 0.871, F1 0.862, ROC-AUC 0.942, and average precision 0.929. The GraphSAGE ensemble has the same balanced accuracy and F1, with ROC-AUC 0.938 and average precision 0.927. These small differences should not be interpreted as statistically established gains on a 61-record holdout.
+These differences are small and come from a 61-record holdout. They do not establish a statistically reliable performance gain.
 
-### 5.3 Sensitivity and context comparison
+### Sensitivity analysis
 
-Notebook 08 varies k and beta and compares the full feature set with a version that excludes *ca* and *thal*. At k = 3, the candidate concept-edge set contains 646 edges; beta = 0.005 retains 224, beta = 0.01 retains 448, and beta = 0.015 retains all 646. The final Notebook 09 configuration is k = 3 and beta = 0.01. Notebook 07 is an earlier exploratory configuration and should not be confused with the final setting.
+Notebook 08 varies k and beta. With k = 3, the candidate concept graph has 646 edges. Beta values of 0.005, 0.01 and 0.015 retain 224, 448 and 646 edges, respectively. Notebook 09 uses k = 3 and beta = 0.01.
 
-Notebook 10 compares five formal contexts on the 49-record validation partition. CLSAGE has a slightly higher validation ROC-AUC than GraphSAGE in each context, but the absolute differences are small (approximately 0.003–0.007). The partition is also used for early stopping, so this pattern is exploratory and requires confirmation under a more rigorous evaluation protocol.
+The feature ablation compares the full input with a version that excludes ca and thal. The results vary by model and metric. These variables describe additional diagnostic workup, so their availability depends on the intended prediction time.
 
----
+Notebook 10 compares five contexts on the 49-record validation set. CLSAGE has slightly higher validation ROC-AUC than GraphSAGE in each context, with differences of about 0.003-0.007. The same validation records are used for early stopping, so this comparison is exploratory.
 
-## 6. Limitations and correct interpretation
+## Limitations
 
-1. **Small dataset and single split.** The Cleveland subset has 303 records. The project does not use repeated or nested cross-validation; the single outer holdout is small and has already been inspected.
-2. **Validation reuse.** The same 49 validation records are used for early stopping and for the reported validation metrics. They should not be presented as an unbiased final estimate.
-3. **Baseline scope.** The four classical algorithms are compared on q3 one-hot attributes. A separate comparison on the original 13-column mixed-type table is still missing. In Notebook 10, only Logistic Regression and Random Forest are repeated across all five contexts.
-4. **Hyperparameter budget.** Classical models use documented fixed settings; there is no exhaustive common tuning budget for all classical and neural models.
-5. **Concept-adjacency ablation.** A controlled binary-versus-weighted adjacency ablation has not been completed, so the isolated effect of edge weights is not established.
-6. **Calibration and utility.** Probability calibration, Brier score, decision-curve analysis, and threshold-specific clinical utility are not evaluated.
-7. **External validity.** No independent cohort, temporal validation, or prospective evaluation is available.
-8. **Feature timing.** The variables *ca* and *thal* describe additional diagnostic workup. Whether they are available at the intended prediction time must be defined before interpreting the model as a screening system.
-9. **Interpretability is not causality.** Concept supports, class proportions, and prediction-level contribution decompositions describe model structure and associations. They are not causal explanations, clinical rules, or individual medical risks. The feature-family allocation in Notebook 10 is a bookkeeping decomposition, not a learned feature-attribution method.
+- The dataset has 303 records. The outer holdout contains only 61 records.
+- Validation metrics are reported on the same 49 records used for early stopping.
+- The four classical baselines use q3 one-hot features. There is no separate comparison on the original 13-column mixed-type table.
+- Notebook 10 repeats only Logistic Regression and Random Forest across all five contexts. RBF SVM and kNN are not repeated for every context.
+- Classical model hyperparameters are fixed. They were not tuned with the same search budget as the neural models.
+- A controlled comparison of binary and weighted concept adjacency has not been completed.
+- Calibration, Brier score and clinical utility at a prespecified threshold have not been evaluated.
+- There is no independent external cohort, temporal validation or prospective evaluation.
+- ca and thal describe additional diagnostic investigations. The intended prediction time must be defined before deciding whether these features are appropriate.
+- Concept supports and class proportions describe the dataset. They are not causal effects, clinical rules or calibrated individual risks. The contribution allocation in Notebook 10 is a bookkeeping decomposition, not a learned feature-attribution method.
 
-The outer holdout must remain untouched for any further model selection. Additional development should use resampling entirely inside the development data. A confirmatory performance claim requires new independent evaluation data.
+Use the development data for any further experiments. The outer holdout has already been used. Confirmatory performance claims require new independent data.
 
----
+## Other project files
 
-## 7. Repository map: what every file is for
-
-| Path | Contents |
+| File | Contents |
 |---|---|
-| [HW README.md](HW%20README.md) | Original homework statement, mandatory architecture changes, grading rubric, typical mistakes, and references. Treat this as the source of the assignment requirements. |
-| [docs/heart_disease_dataset_card.md](docs/heart_disease_dataset_card.md) | Dataset source and DOI context, target mapping, feature dictionary, missing values, binarization choices, clinical-reference assumptions, and dataset limitations. |
-| [docs/fca_libraries.md](docs/fca_libraries.md) | Why Caspailleur is used for lattice mining, how FCApy/NetworkX are used for diagrams, how to interpret direct Hasse relations and delta-stability, and library licensing notes. |
-| [src/graphfca/data/schema.py](src/graphfca/data/schema.py) | Central column definitions for the 13 predictors; groups numeric, binary, nominal, and ordinal fields; implements the original-target to binary-target mapping. |
-| [src/graphfca/data/binarization.py](src/graphfca/data/binarization.py) | Reusable formal-context construction: training-fold quantile cutpoints, clinical-reference cutpoints, numeric bins, binary and nominal attributes, ordinal one-hot/cumulative encodings, and missing-value indicators. |
-| [src/graphfca/__init__.py](src/graphfca/__init__.py) | Root package marker for GraphFCA. |
-| [src/graphfca/data/__init__.py](src/graphfca/data/__init__.py) | Package marker for data preparation and formal-context utilities. |
-| [requirements.txt](requirements.txt) | Python packages needed to run the notebooks and FCA/GraphSAGE experiments. |
-| [.gitignore](.gitignore) | Excludes Python bytecode, notebook checkpoints, and local virtual environments. |
-| [.gitattributes](.gitattributes) | Enables automatic text-file detection and line-ending normalization. |
+| [HW README.md](HW%20README.md) | Original assignment, required architecture changes, grading criteria and references. |
+| [docs/heart_disease_dataset_card.md](docs/heart_disease_dataset_card.md) | Dataset source, target, feature definitions, missing values, binarization and limitations. |
+| [docs/fca_libraries.md](docs/fca_libraries.md) | FCA libraries, returned concept fields, Hasse relations, stability terminology and licensing notes. |
+| [src/graphfca/data/schema.py](src/graphfca/data/schema.py) | Names and groups of input columns, target column and binary-target conversion. |
+| [src/graphfca/data/binarization.py](src/graphfca/data/binarization.py) | Reusable code for quantile cutpoints, clinical-reference cutpoints and formal-context construction. |
+| [src/graphfca/__init__.py](src/graphfca/__init__.py) | Package marker. |
+| [src/graphfca/data/__init__.py](src/graphfca/data/__init__.py) | Package marker for data utilities. |
+| [requirements.txt](requirements.txt) | Python dependencies for the notebooks and models. |
+| [.gitignore](.gitignore) | Files and directories excluded from Git. |
+| [.gitattributes](.gitattributes) | Text-file and line-ending settings. |
 
-### Source-code boundary
+The experimental workflow is kept in notebooks so that code, intermediate results and explanations can be read together. The reusable Python modules contain the shared schema and binarization functions.
 
-The core experimental workflow is intentionally notebook-led. The reusable code extracted from the notebooks is limited to dataset schema and formal-context construction. Lattice mining, concept selection, graph assembly, model training, evaluation, and visual explanations are presented in their corresponding notebooks so the full reasoning and outputs remain visible in one place.
-
----
-
-## 8. Running the project
+## Running the notebooks
 
 Use Python 3.10 or newer.
 
 1. Create and activate a virtual environment.
-2. Install dependencies with *pip install -r requirements.txt*.
-3. Start JupyterLab with *jupyter lab*.
-4. Open the notebooks directory and run notebooks 01–10 in order, starting from the repository root.
+2. Install dependencies with pip install -r requirements.txt.
+3. Start JupyterLab with jupyter lab.
+4. Open the notebooks from the repository root and run them in order.
 
-The first notebook loads the Cleveland dataset via the UCI dataset interface. Quantile cutpoints and all data-dependent formal-context transformations must be fitted on the relevant training partition and then reused for validation/holdout records. Do not rebuild the lattice using validation or outer-holdout objects.
+Notebook outputs from the completed experiments are saved in the files. Model training does not need to be rerun just to inspect the results.
 
-The notebooks contain saved outputs from the completed experiments, so the results and plots can be inspected without rerunning model training.
+## References
 
----
-
-## 9. References
-
-1. Shao, M., Hu, Z., Wu, W., and Liu, H. (2023). [Graph neural networks induced by concept lattices for classification](https://doi.org/10.1016/j.ijar.2023.01.001). *International Journal of Approximate Reasoning*, 154, 262–276.
+1. Shao, M., Hu, Z., Wu, W., and Liu, H. (2023). [Graph neural networks induced by concept lattices for classification](https://doi.org/10.1016/j.ijar.2023.01.001). *International Journal of Approximate Reasoning*, 154, 262-276.
 2. Hamilton, W., Ying, Z., and Leskovec, J. (2017). [Inductive Representation Learning on Large Graphs](https://proceedings.neurips.cc/paper/2017/file/5dd9db5e033da9c6fb5ba83c7a7ebea9-Paper.pdf).
-3. Kuznetsov, S. O., and Makhalova, T. (2018). [On interestingness measures of formal concepts](https://doi.org/10.1016/j.ins.2018.02.032). *Information Sciences*, 442, 202–219.
+3. Kuznetsov, S. O., and Makhalova, T. (2018). [On interestingness measures of formal concepts](https://doi.org/10.1016/j.ins.2018.02.032). *Information Sciences*, 442, 202-219.
 4. Caspailleur: [source repository](https://github.com/smartFCA/caspailleur) and [PyPI package](https://pypi.org/project/caspailleur/).
 5. FCApy: [source repository](https://github.com/EgorDudyrev/FCApy) and [documentation](https://fcapy.readthedocs.io/en/latest/).
 6. UCI Machine Learning Repository: [Heart Disease dataset](https://archive.ics.uci.edu/dataset/45/heart+disease).
