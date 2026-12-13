@@ -15,7 +15,7 @@ The original assignment is in [HW README](HW%20README.md).
 | Select metrics and evaluate the neural model | Notebooks 07-10 | Completed. Balanced accuracy, F1, precision, recall, ROC-AUC, average precision and confusion matrices are reported. Neural models use five random seeds. |
 | Build CLSAGE using a classical concept lattice | Notebooks 03-07 | Completed. The pipeline mines the lattice, selects concepts, keeps direct Hasse edges, prunes the concept graph by beta and shares the GraphSAGE encoder between branches. |
 | Explore binarization, concept selection and architecture changes | Notebooks 02, 05, 08 and 10 | Completed as experiments. Five contexts, five selection criteria, k/beta sensitivity, feature ablation, concept-only readout and two fusion variants are compared. |
-| Prepare a report and presentation | Separate deliverables | Prepared from the compiled notebook results. The report and 12-slide presentation are not stored in this repository. |
+|
 
 The project meets the main implementation requirements. It does not show that CLSAGE consistently outperforms the baselines. On the outer holdout, kNN has the highest balanced accuracy and F1 among single models. MLP has the highest ROC-AUC and average precision. CLSAGE-concat has slightly higher ranking metrics than GraphSAGE, while their balanced accuracy and F1 are almost the same.
 
