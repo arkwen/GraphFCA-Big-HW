@@ -291,7 +291,7 @@ def make_deck():
     )
 
     # 2. Two representations
-    slide = add_base(prs, "Two complementary representations of a patient")
+    slide = add_base(presentation, "Two complementary representations of a patient")
     add_rect(slide, 0.72, 1.82, 5.72, 3.05, PALE_BLUE)
     add_text(slide, 1.05, 2.12, 5.0, 0.48,
              "Patient similarity", 22, BLUE, True)
@@ -318,7 +318,7 @@ def make_deck():
     )
 
     # 3. Dataset and context variants
-    slide = add_base(prs, "Dataset and formal-context construction")
+    slide = add_base(presentation, "Dataset and formal-context construction")
     add_stat(slide, 0.65, 1.70, 2.2, "303", "records", BLUE)
     add_stat(slide, 2.95, 1.70, 2.2, "13", "predictors", TEAL)
     add_stat(slide, 5.25, 1.70, 2.3, "164 / 139",
@@ -349,7 +349,7 @@ def make_deck():
     )
 
     # 4. Selection and delta-stability trade-off
-    slide = add_base(prs, "Selecting 300 concepts from the candidate pool")
+    slide = add_base(presentation, "Selecting 300 concepts from the candidate pool")
     add_stat(slide, 0.80, 1.60, 2.7, "24,306", "formal concepts", BLUE)
     add_stat(slide, 4.05, 1.60, 2.7, "5,068", "candidates", TEAL)
     add_stat(slide, 7.30, 1.60, 2.7, "300", "selected concepts", ORANGE)
@@ -443,7 +443,7 @@ def make_deck():
     )
 
     # 7. Model architecture and normalised object-concept weights
-    slide = add_base(prs, "A shared GraphSAGE encoder processes both graphs")
+    slide = add_base(presentation, "A shared GraphSAGE encoder processes both graphs")
     # Patient branch
     add_rect(slide, 0.60, 1.76, 2.12, 0.90, PALE_BLUE)
     add_text(slide, 0.74, 1.89, 1.84, 0.62,
@@ -533,7 +533,7 @@ def make_deck():
     )
 
     # 9. Interpretation and limits
-    slide = add_base(prs, "Interpretation and limitations")
+    slide = add_base(presentation, "Interpretation and limitations")
     add_rect(slide, 0.72, 1.72, 5.76, 3.92, PALE_BLUE)
     add_text(slide, 1.02, 2.02, 5.1, 0.48,
              "Observed on the test set", 20, BLUE, True)
