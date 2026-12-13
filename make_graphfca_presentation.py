@@ -234,26 +234,26 @@ def make_deck():
 
     formula_membership = render_formula(
         "formula_membership.png",
-        r"M_{ic}=\\mathbf{1}[\\operatorname{intent}(c)\\subseteq x_i],"
-        r"\\qquad "
-        r"\\widetilde M_{ic}=\\frac{M_{ic}}{\\sum_{c'}M_{ic'}}",
+        r"M_{ic}=\mathbf{1}[\mathrm{intent}(c)\subseteq x_i],"
+        r"\qquad "
+        r"\widetilde M_{ic}=\frac{M_{ic}}{\sum_{c'}M_{ic'}}",
         fontsize=24,
     )
     formula_pooling = render_formula(
         "formula_pooling.png",
-        r"h_i^{(C)}=\\sum_c\\widetilde M_{ic}z_c",
+        r"h_i^{(C)}=\sum_c\widetilde M_{ic}z_c",
         fontsize=30,
     )
     formula_margin = render_formula(
         "formula_concept_margin.png",
-        r"m_i=w^\\top s_i+"
-        r"\\sum_c\\widetilde M_{ic}(w^\\top z_c)+b",
+        r"m_i=w^\top s_i+"
+        r"\sum_c\widetilde M_{ic}(w^\top z_c)+b",
         fontsize=29,
     )
     formula_contribution = render_formula(
         "formula_single_contribution.png",
-        r"\\operatorname{Contribution}(i,c)="
-        r"\\widetilde M_{ic}(w^\\top z_c)",
+        r"\mathrm{Contribution}(i,c)="
+        r"\widetilde M_{ic}(w^\top z_c)",
         fontsize=25,
     )
 
